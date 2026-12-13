@@ -136,8 +136,7 @@ function makeScript(){
     current={name:n,price:$("price").value,url:$("url").value};
   }
   const scenes=buildScenes(); sceneText.splice(0,sceneText.length,...scenes);
-  const jp=false;
-  const disclosure=jp?"広告・アフィリエイトリンクを含む場合があります。":"이 게시물에는 제휴 링크가 포함될 수 있습니다.";
+  const disclosure="이 게시물에는 제휴 링크가 포함될 수 있습니다.";
   $("script").textContent=scenes.map((s,i)=>`[장면 ${i+1}]\n${s.head}\n${s.voice}`).join("\n\n")+"\n\n"+disclosure;
   drawCanvas(scenes);
 }
@@ -215,8 +214,7 @@ $("downloadSrt").onclick=()=>{
 $("speakScript").onclick=()=>{
   if(!("speechSynthesis" in window))return alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");
   speechSynthesis.cancel();const scenes=sceneText.length?sceneText:buildScenes();
-  const jp=false;
-  scenes.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang=jp?"ja-ko-KR";u.rate=1.02;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),i*5000);});
+  scenes.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang="ko-KR";u.rate=1.02;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),i*5000);});
 };
 $("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();};
 let productVideoElement=null, productVideoObjectUrl=null;
