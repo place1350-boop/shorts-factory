@@ -105,7 +105,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
  <p class="hint">무료 브라우저 기능만으로 음성 미리 듣기는 가능하지만, 음성을 영상 파일에 자동 합성하는 기능은 지원하지 않습니다. 영상에 음성을 넣으려면 직접 녹음한 음성 파일을 선택해 주세요.</p>
  <canvas id="preview" width="1080" height="1920"></canvas>
  <div class="actions"><button id="speakScript" class="secondary">한국어 음성 다시 듣기</button><button id="stopSpeech" class="secondary">음성 정지</button></div><div id="voicePreviewStatus" class="hint">브라우저 한국어 음성으로 대본을 미리 들을 수 있습니다. 이 음성은 영상 파일에 자동 삽입되지는 않습니다.</div>
- <div class="actions"><button id="renderVideo" class="green">30초 영상 생성</button><button id="downloadVideo" class="secondary" disabled>영상 저장(WebM)</button></div>
+ <div class="actions"><button id="autoCreateVideo" class="green" type="button">⚡ 원클릭 자동 제작</button></div>
+ <p class="hint">선택한 지식·미스터리 주제로 대본 생성 → 장면 구성 → 자막(SRT) 저장 → 세로 영상 생성 및 저장까지 자동 진행합니다. 무료 브라우저 음성은 미리 듣기만 가능하며 영상 파일에 자동 삽입되지 않습니다. 음성이 포함된 파일은 직접 녹음하거나 음성 파일을 선택해야 합니다.</p>
+ <div class="actions"><button id="renderVideo" class="secondary">영상만 다시 생성</button><button id="downloadVideo" class="secondary" disabled>영상 저장(WebM)</button></div>
  <div class="actions"><button id="batchRender" class="green">저장된 상품 3개 일괄 제작</button></div>
  <div id="batchStatus" class="hint">저장된 상품 중 앞의 3개를 각각 30초 영상으로 만듭니다. 영상은 상품 사진과 그래픽을 사용하며, 음성 파일을 선택하면 세 영상에 공통으로 들어갑니다.</div>
  <div id="videoStatus" class="hint">영상 생성 전입니다. 영상 생성 중에는 이 페이지를 닫지 마세요.</div>
