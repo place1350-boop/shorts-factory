@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 let saved = [], current = null, imageData = null, videoBlob = null, renderTimer = null, narrationFile = null, wakeLock = null, batchRendering = false;
 try { saved = JSON.parse(localStorage.getItem("sf_products") || "[]"); } catch { saved = []; }
-const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 2.5;
+const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 5;
 const sceneText = [];
 
 let contentMode="product";
@@ -424,7 +424,7 @@ function download(name,blob){
 }
 $("downloadSrt").onclick=()=>{
   const scenes=sceneText.length?sceneText:buildScenes();const s=scenes.map((s,i)=>{
-    const start=i*SCENE_SECONDS,end=(i+1)*SCENE_SECONDS;
+    const shotSeconds=contentMode==="product"?5:2.5;const start=i*shotSeconds,end=(i+1)*shotSeconds;
     const stamp=t=>`00:00:${String(t).padStart(2,"0")},000`;
     return `${i+1}\n${stamp(start)} --> ${stamp(end)}\n${s.voice}\n`;
   }).join("\n");
