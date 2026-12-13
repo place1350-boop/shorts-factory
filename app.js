@@ -32,6 +32,13 @@ const knowledgeBank = {
   {title:"비행기 창문은 왜 둥글까?",hook:"비행기 창문이 네모가 아닌 데에는 안전과 관련된 이유가 있습니다.",facts:["초기 제트 여객기에서 각진 창문 주변에 응력이 집중되는 문제가 드러났습니다.","둥근 모서리는 응력을 더 고르게 분산시키는 데 도움이 됩니다.","그래서 현대 여객기 창문은 둥근 형태를 사용합니다."],payoff:"작은 모서리 모양도 항공기 안전 설계에서는 중요합니다.",source:"항공기 구조·피로 균열 관련 기술 자료 기준."}
  ]
 };
+const mysteryBank = {"자연현상":[{"title":"하늘에서 물고기가 떨어진다?","hook":"정말 하늘에서 물고기가 떨어지는 일이 있을까요?","facts":["강한 회오리바람이나 물기둥이 얕은 물에서 작은 생물을 끌어올릴 가능성이 있습니다.","이후 바람을 타고 이동한 생물이 다른 곳에 떨어질 수 있다는 설명이 제시됩니다.","다만 모든 목격 사례가 이 과정으로 확인된 것은 아닙니다."],"payoff":"희귀한 현상이지만, 목격담만으로 원인을 단정할 수는 없습니다."},{"title":"바다는 왜 밤에 파랗게 빛날까?","hook":"깜깜한 바다가 파란 별빛처럼 반짝이는 장면, 실제로 존재합니다.","facts":["일부 바다에서는 발광 플랑크톤이 자극을 받으면 빛을 냅니다.","이 빛은 생물 발광이라는 화학 반응으로 만들어집니다.","지역과 계절, 수온 등 조건에 따라 관찰 가능성이 달라집니다."],"payoff":"마법처럼 보이는 푸른 바다빛은 작은 생물의 빛일 수 있습니다."}],"역사 속 수수께끼":[{"title":"고대 로마 콘크리트는 왜 오래갈까?","hook":"수천 년 된 로마 건축물이 지금까지 남아 있는 비밀은 뭘까요?","facts":["고대 로마인들은 화산재를 포함한 재료로 콘크리트를 만들었습니다.","일부 연구는 석회 덩어리와 물의 반응이 균열을 메우는 데 기여했을 가능성을 제시합니다.","모든 로마 구조물이 같은 방식으로 만들어진 것은 아니며 재료와 환경에 따라 차이가 있습니다."],"payoff":"고대 건축의 내구성은 하나의 비밀이 아니라 재료와 기술의 조합입니다."},{"title":"스톤헨지는 어떻게 세워졌을까?","hook":"거대한 돌들이 어떻게 선사시대 평원에 세워졌을까요?","facts":["스톤헨지는 여러 시기에 걸쳐 단계적으로 만들어졌습니다.","일부 돌은 수십 킬로미터 이상 떨어진 곳에서 옮겨온 것으로 알려져 있습니다.","정확한 운반 방식과 건설 과정의 세부 사항은 여전히 연구 대상입니다."],"payoff":"확실한 사실과 아직 풀리지 않은 세부 사항을 구분하는 것이 중요합니다."}],"심리·착시":[{"title":"움직이지 않는 그림이 움직이는 것처럼 보이는 이유","hook":"가만히 있는 그림인데 움직이는 것처럼 느껴진 적 있나요?","facts":["반복되는 패턴과 명암의 배치는 시각계가 움직임을 해석하는 방식에 영향을 줍니다.","주변 시야와 작은 눈 움직임도 착시 경험에 관여할 수 있습니다.","그림 자체가 실제로 움직이는 것은 아닙니다."],"payoff":"눈이 카메라처럼 그대로 기록하는 것이 아니라 뇌가 정보를 해석한다는 증거입니다."},{"title":"같은 길이인데 왜 다르게 보일까?","hook":"두 선의 길이가 같아도 하나가 더 길어 보일 수 있습니다.","facts":["뮐러-라이어 착시는 선 끝의 화살표 모양 때문에 길이 판단이 달라지는 현상입니다.","주변 맥락이 길이 지각에 영향을 주기 때문입니다.","자를 대고 재면 두 선의 길이가 같다는 것을 확인할 수 있습니다."],"payoff":"눈으로 본 느낌과 실제 측정값은 다를 수 있습니다."}],"우주의 미스터리":[{"title":"우주에는 소리가 없는 걸까?","hook":"우주 영화의 폭발음, 실제 우주에서도 들릴까요?","facts":["소리는 공기나 물 같은 매질의 진동으로 전달됩니다.","우주 공간은 대부분 진공에 가까워 소리를 전달할 매질이 거의 없습니다.","다만 가스나 플라스마처럼 물질이 있는 곳에서는 압력파가 생길 수 있습니다."],"payoff":"우주가 완전히 조용하다는 표현은 진공 공간에 한정해 이해해야 합니다."},{"title":"블랙홀 안쪽은 무엇이 있을까?","hook":"빛조차 빠져나오지 못하는 블랙홀 안쪽은 어떤 모습일까요?","facts":["블랙홀은 중력이 매우 강해 사건의 지평선 안에서는 빛도 밖으로 나오지 못합니다.","사건의 지평선 안쪽에서 무슨 일이 일어나는지는 외부 관측으로 직접 확인하기 어렵습니다.","일반상대성이론은 중심부에서 특이점을 예측하지만, 양자중력 이론은 아직 완성되지 않았습니다."],"payoff":"블랙홀은 과학이 많이 설명했지만, 내부의 궁극적인 모습은 여전히 연구 중입니다."}]};
+function chooseMysteryFact(){
+ const category=$("mysteryCategory").value || "자연현상";
+ const pool=mysteryBank[category] || mysteryBank["자연현상"];
+ const item=pool[Math.floor(Math.random()*pool.length)];
+ return {category,...item};
+}
 function chooseKnowledgeFact(){
  const category=$("knowledgeCategory").value || "생활상식";
  const pool=knowledgeBank[category] || knowledgeBank["생활상식"];
@@ -152,6 +159,17 @@ function updateKoreanVideoSearch(){
 }
 
 function buildScenes(){
+  if(contentMode==="mystery"){
+    const fact=chooseMysteryFact();
+    return [
+      {head:fact.title,body:fact.hook,voice:fact.hook},
+      {head:"첫 번째 단서",body:fact.facts[0],voice:fact.facts[0]},
+      {head:"두 번째 단서",body:fact.facts[1],voice:fact.facts[1]},
+      {head:"아직 남은 의문",body:fact.facts[2],voice:fact.facts[2]},
+      {head:"진짜 핵심",body:fact.payoff,voice:fact.payoff},
+      {head:"다음 미스터리",body:"다음에는 또 다른 흥미로운 이야기를 소개합니다.",voice:"다음 미스터리도 궁금하다면 함께해 주세요."}
+    ];
+  }
   if(contentMode==="knowledge"){
     const fact=chooseKnowledgeFact();
     return [
@@ -179,7 +197,7 @@ function buildScenes(){
   ];
 }
 function makeScript(){
-  if(contentMode==="knowledge"){
+  if(contentMode==="knowledge" || contentMode==="mystery"){
     const scenes=buildScenes(); sceneText.splice(0,sceneText.length,...scenes);
     const title=scenes[0].head;
     $("script").textContent=scenes.map((s,i)=>`[장면 ${i+1}]\\n${s.head}\\n${s.voice}`).join("\\n\\n")+"\\n\\n정보형 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.";
@@ -197,13 +215,15 @@ function makeScript(){
 $("makeScript").onclick=makeScript;
 $("contentMode").addEventListener("change",e=>{
  contentMode=e.target.value;
- $("productFields").hidden=contentMode==="knowledge";
+ $("productFields").hidden=contentMode!=="product";
  $("knowledgeFields").hidden=contentMode!=="knowledge";
- $("makeScript").textContent=contentMode==="knowledge"?"상식·지식 대본 만들기":"리뷰형 대본 만들기";
- $("autoPrepare").textContent=contentMode==="knowledge"?"지식 대본 만들고 음성 듣기":"대본 만들고 한국어 음성 듣기";
+ $("mysteryFields").hidden=contentMode!=="mystery";
+ $("makeScript").textContent=contentMode==="knowledge"?"상식·지식 대본 만들기":contentMode==="mystery"?"미스터리 대본 만들기":"리뷰형 대본 만들기";
+ $("autoPrepare").textContent=contentMode==="knowledge"?"지식 대본 만들고 음성 듣기":contentMode==="mystery"?"미스터리 대본 만들고 음성 듣기":"대본 만들고 한국어 음성 듣기";
  sceneText.length=0; drawCanvas(buildScenes());
 });
 $("newKnowledge").onclick=()=>{if(contentMode!=="knowledge")return; makeScript();};
+$("newMystery").onclick=()=>{if(contentMode!=="mystery")return; makeScript();};
 $("channel").onchange=()=>{ if(current)makeScript(); };
 $("copyScript").onclick=async()=>{ try{ await navigator.clipboard.writeText($("script").textContent); alert("대본을 복사했어요."); }catch{ alert("복사 권한이 없어요. 대본을 길게 눌러 복사해 주세요."); } };
 function fitLines(ctx,text,maxWidth,maxLines=4){
@@ -246,7 +266,7 @@ function drawScene(ctx,scenes,index,progress){
     shade.addColorStop(1,"rgba(4,10,20,.88)");
     ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
   }
-  ctx.fillStyle="#a9cbff";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="knowledge"?"SHORTS FACTORY  •  상식과 지식":"SHORTS FACTORY  •  생활 아이템",68,120);
+  ctx.fillStyle="#a9cbff";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="mystery"?"SHORTS FACTORY  •  호기심과 미스터리":contentMode==="knowledge"?"SHORTS FACTORY  •  상식과 지식":"SHORTS FACTORY  •  생활 아이템",68,120);
   ctx.fillStyle="#fff";ctx.font="bold 70px system-ui";
   const headline=fitLines(ctx,s.head,850,3);let y=700-(headline.length-1)*48;
   headline.forEach(line=>{ctx.fillText(line,68,y);y+=100;});
@@ -254,7 +274,7 @@ function drawScene(ctx,scenes,index,progress){
   const body=fitLines(ctx,s.body,850,4);y+=70;
   body.forEach(line=>{ctx.fillText(line,68,y);y+=68;});
   ctx.fillStyle="#75d6ae";rounded(ctx,68,1580,944,118,28);
-  ctx.fillStyle="#071a16";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="knowledge"?"새로운 사실, 다음 영상에서":"상세 정보와 최신 가격 확인하기",105,1652);
+  ctx.fillStyle="#071a16";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="mystery"?"다음 미스터리에서 만나요":contentMode==="knowledge"?"새로운 사실, 다음 영상에서":"상세 정보와 최신 가격 확인하기",105,1652);
   ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="28px system-ui";ctx.fillText(`${index+1} / ${scenes.length}  ·  ${title}`,68,1810);
   ctx.save();
   const fade=Math.min(1,progress/.16,(1-progress)/.12);
