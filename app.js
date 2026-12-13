@@ -3,6 +3,42 @@ let saved = [], current = null, imageData = null, videoBlob = null, renderTimer 
 try { saved = JSON.parse(localStorage.getItem("sf_products") || "[]"); } catch { saved = []; }
 const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 5;
 const sceneText = [];
+
+let contentMode="product";
+const knowledgeBank = {
+ "우주":[
+  {title:"우주에서는 소리가 들리지 않을까?",hook:"우주에서 폭발이 일어나도 소리가 들리지 않는 이유, 알고 있나요?",facts:["소리는 공기나 물 같은 매질의 진동으로 전달됩니다.","우주 공간은 대부분 진공에 가까워 소리를 전달할 매질이 거의 없습니다.","그래서 우주 공간을 직접 지나가는 소리는 들을 수 없습니다."],payoff:"영화 속 우주 전투 장면의 큰 폭발음은 관객을 위한 연출입니다.",source:"NASA의 진공·소리 설명 자료를 참고해 추가 확인하세요."},
+  {title:"태양빛이 지구에 도착하는 시간",hook:"지금 보는 태양은 약 8분 전 모습이라는 사실, 알고 있었나요?",facts:["빛은 진공에서 초속 약 30만 km로 이동합니다.","태양과 지구 사이의 평균 거리는 약 1억 5천만 km입니다.","그래서 태양빛이 지구까지 오는 데 약 8분 20초가 걸립니다."],payoff:"즉 지금 태양을 본다는 건 아주 조금 과거의 태양을 보는 것입니다.",source:"NASA 태양·지구 거리와 빛의 속도 자료 기준."},
+  {title:"달은 왜 항상 같은 면만 보일까?",hook:"달은 지구를 돌면서도 왜 늘 비슷한 얼굴만 보여줄까요?",facts:["달은 지구 주위를 한 바퀴 도는 시간과 스스로 한 바퀴 도는 시간이 거의 같습니다.","이 현상을 조석 고정이라고 부릅니다.","그래서 지구에서는 달의 거의 같은 면을 계속 보게 됩니다."],payoff:"달의 뒷면도 햇빛을 받습니다. 단지 지구에서 잘 보이지 않을 뿐입니다.",source:"NASA 달 관측 자료 기준."}
+ ],
+ "인체":[
+  {title:"피부가 물에 오래 닿으면 쭈글해지는 이유",hook:"목욕을 오래 하면 손가락 끝이 쭈글쭈글해지는 이유는 뭘까요?",facts:["손가락과 발가락의 주름은 물을 단순히 흡수해서 생기는 현상만은 아닙니다.","자율신경계가 혈관을 수축시키는 반응이 관여합니다.","그 결과 손끝 피부 표면에 주름이 더 뚜렷해집니다."],payoff:"몸이 물속 환경에 반응하는 생리 현상인 셈입니다.",source:"신경계와 피부 주름 반응에 관한 생리학 연구 기준."},
+  {title:"하품은 왜 전염될까?",hook:"옆 사람이 하품하면 나도 하품하고 싶어지는 이유가 있습니다.",facts:["다른 사람의 하품을 보거나 듣고 하품이 나오는 현상을 전염성 하품이라고 합니다.","사람뿐 아니라 일부 사회적 동물에서도 관찰됩니다.","공감이나 사회적 주의와 관련 있다는 연구가 있지만 정확한 원인은 아직 완전히 밝혀지지 않았습니다."],payoff:"하품의 전염은 익숙한 현상이지만 과학적으로는 아직 연구가 진행 중입니다.",source:"전염성 하품 관련 행동과학 연구 기준."},
+  {title:"뇌는 잠자는 동안에도 바쁠까?",hook:"잠들면 뇌도 완전히 쉬는 걸까요? 사실은 그렇지 않습니다.",facts:["수면 중에도 뇌는 여러 활동을 계속합니다.","수면은 기억을 정리하고 학습한 정보를 처리하는 데 중요한 역할을 합니다.","수면 단계에 따라 뇌 활동 양상도 달라집니다."],payoff:"잠은 뇌를 끄는 시간이 아니라 다른 방식으로 작동하는 시간입니다.",source:"NIH 수면 연구 자료 기준."}
+ ],
+ "동물":[
+  {title:"문어의 심장은 몇 개일까?",hook:"문어는 심장이 하나가 아니라는 사실, 알고 있었나요?",facts:["문어는 심장이 세 개 있습니다.","두 개는 아가미로 혈액을 보내고, 나머지 하나는 몸 전체로 혈액을 보냅니다.","문어의 혈액은 산소 운반에 구리를 포함한 헤모시아닌을 사용해 푸른빛을 띱니다."],payoff:"심장 세 개와 푸른 혈액. 문어는 정말 독특한 동물입니다.",source:"해양생물학의 문어 순환계 설명 기준."},
+  {title:"꿀벌은 춤으로 길을 알려줄까?",hook:"꿀벌은 먹이가 있는 방향을 동료에게 춤으로 알려줍니다.",facts:["꿀벌은 먹이를 찾으면 벌집으로 돌아와 춤을 춥니다.","춤의 방향과 움직임은 먹이의 방향과 거리에 관한 정보를 전달합니다.","이 행동을 와글댄스 또는 꼬리춤이라고 부릅니다."],payoff:"작은 벌의 춤이 동료에게 보내는 길 안내인 셈입니다.",source:"꿀벌의 와글댄스 행동 연구 기준."},
+  {title:"수달은 왜 손을 잡고 잘까?",hook:"수달이 물 위에서 손을 잡고 있는 사진, 본 적 있나요?",facts:["일부 해달은 쉬거나 잠잘 때 서로 떨어져 떠내려가지 않도록 몸을 맞대기도 합니다.","해조류에 몸을 감아 위치를 유지하는 행동도 관찰됩니다.","모든 수달이 항상 손을 잡고 자는 것은 아닙니다."],payoff:"귀여운 장면 뒤에는 물살에 떠내려가지 않으려는 행동이 숨어 있습니다.",source:"해달의 휴식 행동에 관한 동물행동학 자료 기준."}
+ ],
+ "과학":[
+  {title:"뜨거운 물이 더 빨리 얼 수 있을까?",hook:"뜨거운 물이 차가운 물보다 먼저 얼 수 있다는 이야기가 있습니다.",facts:["이 현상은 음펨바 효과라고 불립니다.","특정 조건에서 뜨거운 물이 더 빨리 얼었다는 관찰이 보고됐습니다.","하지만 용기, 증발, 대류, 냉각 조건 등에 따라 결과가 달라져 항상 성립하는 법칙은 아닙니다."],payoff:"핵심은 뜨거운 물이 언제나 먼저 언다는 뜻은 아니라는 점입니다.",source:"음펨바 효과 관련 물리학 연구 기준."},
+  {title:"금속은 왜 차갑게 느껴질까?",hook:"같은 방에 둔 나무와 금속, 왜 금속이 더 차갑게 느껴질까요?",facts:["두 물체의 실제 온도가 같아도 손에서 열을 빼앗는 속도는 다릅니다.","금속은 나무보다 열전도율이 높아 손의 열을 빠르게 이동시킵니다.","그래서 금속이 더 차갑게 느껴집니다."],payoff:"금속이 꼭 더 낮은 온도라서가 아니라 열이 이동하는 속도 차이 때문입니다.",source:"열전도와 열평형의 기초 물리학 기준."},
+  {title:"하늘은 왜 파랗게 보일까?",hook:"하늘이 파란 건 바다가 비쳐서가 아닙니다.",facts:["햇빛은 여러 색의 빛이 섞여 있습니다.","대기 분자는 짧은 파장의 빛을 긴 파장보다 더 많이 산란시킵니다.","파란빛이 우리 눈에 여러 방향에서 들어오기 때문에 하늘이 파랗게 보입니다."],payoff:"이 현상을 레일리 산란이라고 부릅니다.",source:"대기광학의 레일리 산란 설명 기준."}
+ ],
+ "생활상식":[
+  {title:"전자레인지 안에서 음식이 데워지는 원리",hook:"전자레인지는 음식 바깥부터 불로 굽는 기계가 아닙니다.",facts:["전자레인지는 마이크로파를 이용합니다.","마이크로파는 음식 속 극성 분자 등에 에너지를 전달합니다.","음식 내부에서도 열이 발생할 수 있지만, 두께와 수분 분포에 따라 데워지는 정도는 고르지 않을 수 있습니다."],payoff:"그래서 중간에 음식을 저어 주거나 잠시 두면 열이 더 고르게 퍼질 수 있습니다.",source:"전자레인지 가열의 기초 원리 기준."},
+  {title:"비 온 뒤 흙냄새의 정체",hook:"비가 내린 뒤 땅에서 나는 특유의 냄새에는 이름이 있습니다.",facts:["비 온 뒤 흙냄새를 페트리코라고 부릅니다.","흙 속 미생물이 만드는 지오스민이라는 물질이 냄새에 기여합니다.","빗방울이 땅에 부딪힐 때 작은 에어로졸이 퍼지며 냄새가 공기 중으로 전달될 수 있습니다."],payoff:"익숙한 비 냄새에도 미생물과 물리 현상이 함께 작용합니다.",source:"지오스민과 페트리코 관련 화학·대기 연구 기준."},
+  {title:"비행기 창문은 왜 둥글까?",hook:"비행기 창문이 네모가 아닌 데에는 안전과 관련된 이유가 있습니다.",facts:["초기 제트 여객기에서 각진 창문 주변에 응력이 집중되는 문제가 드러났습니다.","둥근 모서리는 응력을 더 고르게 분산시키는 데 도움이 됩니다.","그래서 현대 여객기 창문은 둥근 형태를 사용합니다."],payoff:"작은 모서리 모양도 항공기 안전 설계에서는 중요합니다.",source:"항공기 구조·피로 균열 관련 기술 자료 기준."}
+ ]
+};
+function chooseKnowledgeFact(){
+ const category=$("knowledgeCategory").value || "생활상식";
+ const pool=knowledgeBank[category] || knowledgeBank["생활상식"];
+ const item=pool[Math.floor(Math.random()*pool.length)];
+ return {category,...item};
+}
+
 function persist(){ localStorage.setItem("sf_products", JSON.stringify(saved)); drawProducts(); }
 function esc(s){ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function drawProducts(){
@@ -116,6 +152,17 @@ function updateKoreanVideoSearch(){
 }
 
 function buildScenes(){
+  if(contentMode==="knowledge"){
+    const fact=chooseKnowledgeFact();
+    return [
+      {head:fact.title,body:fact.hook,voice:fact.hook},
+      {head:"첫 번째 사실",body:fact.facts[0],voice:fact.facts[0]},
+      {head:"여기서 중요한 점",body:fact.facts[1],voice:fact.facts[1]},
+      {head:"과학적으로 보면",body:fact.facts[2],voice:fact.facts[2]},
+      {head:"핵심 정리",body:fact.payoff,voice:fact.payoff},
+      {head:"오늘의 지식",body:"더 많은 생활·과학 상식은 다음 영상에서!",voice:"이런 지식이 흥미로웠다면 다음 영상도 함께해 주세요."}
+    ];
+  }
   const name=current?.name||$("name").value.trim()||"오늘의 생활 아이템";
   const price=current?.price||$("price").value;
   const benefits=$("benefits").value.split(",").map(x=>x.trim()).filter(Boolean);
@@ -132,6 +179,12 @@ function buildScenes(){
   ];
 }
 function makeScript(){
+  if(contentMode==="knowledge"){
+    const scenes=buildScenes(); sceneText.splice(0,sceneText.length,...scenes);
+    const title=scenes[0].head;
+    $("script").textContent=scenes.map((s,i)=>`[장면 ${i+1}]\\n${s.head}\\n${s.voice}`).join("\\n\\n")+"\\n\\n정보형 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.";
+    drawCanvas(scenes); return;
+  }
   if(!current){
     const n=$("name").value.trim(); if(!n)return alert("먼저 상품을 등록하거나 상품명을 입력해 주세요.");
     current={name:n,price:$("price").value,url:$("url").value};
@@ -142,6 +195,15 @@ function makeScript(){
   drawCanvas(scenes);
 }
 $("makeScript").onclick=makeScript;
+$("contentMode").addEventListener("change",e=>{
+ contentMode=e.target.value;
+ $("productFields").hidden=contentMode==="knowledge";
+ $("knowledgeFields").hidden=contentMode!=="knowledge";
+ $("makeScript").textContent=contentMode==="knowledge"?"상식·지식 대본 만들기":"리뷰형 대본 만들기";
+ $("autoPrepare").textContent=contentMode==="knowledge"?"지식 대본 만들고 음성 듣기":"대본 만들고 한국어 음성 듣기";
+ sceneText.length=0; drawCanvas(buildScenes());
+});
+$("newKnowledge").onclick=()=>{if(contentMode!=="knowledge")return; makeScript();};
 $("channel").onchange=()=>{ if(current)makeScript(); };
 $("copyScript").onclick=async()=>{ try{ await navigator.clipboard.writeText($("script").textContent); alert("대본을 복사했어요."); }catch{ alert("복사 권한이 없어요. 대본을 길게 눌러 복사해 주세요."); } };
 function fitLines(ctx,text,maxWidth,maxLines=4){
@@ -184,7 +246,7 @@ function drawScene(ctx,scenes,index,progress){
     shade.addColorStop(1,"rgba(4,10,20,.88)");
     ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
   }
-  ctx.fillStyle="#a9cbff";ctx.font="bold 38px system-ui";ctx.fillText("SHORTS FACTORY  •  생활 아이템",68,120);
+  ctx.fillStyle="#a9cbff";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="knowledge"?"SHORTS FACTORY  •  상식과 지식":"SHORTS FACTORY  •  생활 아이템",68,120);
   ctx.fillStyle="#fff";ctx.font="bold 70px system-ui";
   const headline=fitLines(ctx,s.head,850,3);let y=700-(headline.length-1)*48;
   headline.forEach(line=>{ctx.fillText(line,68,y);y+=100;});
@@ -192,7 +254,7 @@ function drawScene(ctx,scenes,index,progress){
   const body=fitLines(ctx,s.body,850,4);y+=70;
   body.forEach(line=>{ctx.fillText(line,68,y);y+=68;});
   ctx.fillStyle="#75d6ae";rounded(ctx,68,1580,944,118,28);
-  ctx.fillStyle="#071a16";ctx.font="bold 38px system-ui";ctx.fillText("상세 정보와 최신 가격 확인하기",105,1652);
+  ctx.fillStyle="#071a16";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="knowledge"?"새로운 사실, 다음 영상에서":"상세 정보와 최신 가격 확인하기",105,1652);
   ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="28px system-ui";ctx.fillText(`${index+1} / ${scenes.length}  ·  ${title}`,68,1810);
   ctx.save();
   const fade=Math.min(1,progress/.16,(1-progress)/.12);
