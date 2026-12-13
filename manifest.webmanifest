@@ -1,10 +1,11 @@
 {
-  "name": "쇼츠 팩토리",
-  "short_name": "쇼츠팩토리",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#111827",
-  "lang": "ko",
-  "description": "무료 쇼츠 제작 관리 웹앱"
+ "name":"쇼츠 팩토리",
+ "short_name":"쇼츠팩토리",
+ "start_url":"./",
+ "scope":"./",
+ "display":"standalone",
+ "background_color":"#0d1119",
+ "theme_color":"#101725",
+ "description":"상품 기반 숏폼 영상 제작 도구",
+ "icons":[]
 }
