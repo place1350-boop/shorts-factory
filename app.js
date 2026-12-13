@@ -691,9 +691,9 @@ $("autoCreateVideo").onclick=async()=>{
    setTimeout(poll,350);
   });
   $("videoStatus").textContent="영상 생성 완료. 자막과 영상을 저장합니다.";
-  const srt=scenes.map((s,i)=>{
+  const srt=scenes.map((s,i)=>({s,i})).filter(x=>x.s.voice||x.s.body).map(({s,i},n)=>{
    const sec=getSceneSeconds(),stamp=t=>{const m=Math.floor(t/60),ss=Math.floor(t%60),ms=Math.round((t-Math.floor(t))*1000);return "00:"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")+","+String(ms).padStart(3,"0");};
-   return (i+1)+"\n"+stamp(i*sec)+" --> "+stamp((i+1)*sec)+"\n"+(s.voice||s.body)+"\n";
+   return (n+1)+"\n"+stamp(i*sec)+" --> "+stamp((i+1)*sec)+"\n"+(s.voice||s.body)+"\n";
   }).join("\n")+(sourceAttribution?"\n\n[영상 출처 및 라이선스]\n"+sourceAttribution+"\n"+sourceVideoUrl:"");
   download("shorts-captions.srt",new Blob([srt],{type:"text/plain;charset=utf-8"}));
   $("downloadVideo").click();
