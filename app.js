@@ -165,7 +165,10 @@ function updateKoreanVideoSearch(){
 function expandDocumentaryShots(scenes){
  if(contentMode==="product")return scenes;
  const shots=[];
- scenes.forEach(s=>{shots.push({...s,shotIndex:0});shots.push({...s,voice:"",shotIndex:1,cutaway:true});});
+ scenes.forEach(s=>{
+  shots.push({...s,shotIndex:0,cutaway:false});
+  shots.push({head:s.head,body:s.body,voice:"",shotIndex:1,cutaway:true,visualBeat:"detail"});
+ });
  return shots;
 }
 function buildScenes(){
@@ -277,7 +280,8 @@ function drawImageCover(ctx,img,x,y,w,h,zoom=1){
 }
 function drawAutoVisual(ctx,scene,index,progress){
  const text=(scene.head+" "+scene.body).toLowerCase(), t=performance.now()/1000;
- const cx=W*.72, cy=H*.43, pulse=1+Math.sin(t*1.5+index)*.035;
+ const beat=scene.shotIndex||0;
+ const cx=W*(beat?.50:.72)+(beat?Math.sin(t*1.1+index)*18:0), cy=H*(beat?.40:.43), pulse=1+(beat?.065:.035)+Math.sin(t*1.5+index)*.018+progress*.035;
  ctx.save();
  // cinematic illustrated backdrop
  const halo=ctx.createRadialGradient(cx,cy,20,cx,cy,470);
@@ -288,7 +292,7 @@ function drawAutoVisual(ctx,scene,index,progress){
   ctx.beginPath();ctx.arc(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r,4+(n%3)*2,0,Math.PI*2);
   ctx.fillStyle="rgba(160,210,255,.55)";ctx.fill();
  }
- ctx.translate(cx,cy);ctx.scale(pulse,pulse);
+ ctx.translate(cx+(beat?Math.sin(t*.8+index)*16:0),cy+(beat?Math.cos(t*.7+index)*14:0));ctx.rotate(beat?Math.sin(t*.45+index)*.012:0);ctx.scale(pulse,pulse);
  const stroke=(w=12)=>{ctx.lineWidth=w;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#9bcaff";ctx.stroke();};
  const fill=(c="#284e7b")=>{ctx.fillStyle=c;ctx.fill();};
 
@@ -398,20 +402,27 @@ function drawScene(ctx,scenes,index,progress){
     shade.addColorStop(1,"rgba(4,10,20,.88)");
     ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
   }
+  ctx.fillStyle="rgba(4,12,24,.66)";rounded(ctx,48,58,984,92,22);
+  ctx.fillStyle="#8fd6ff";ctx.font="bold 34px system-ui";ctx.fillText(contentMode==="mystery"?"미스터리 다큐멘터리":contentMode==="knowledge"?"과학·지식 다큐멘터리":"생활 아이템",78,118);
   if(!s.cutaway){
-   ctx.fillStyle="rgba(4,12,24,.62)";rounded(ctx,48,58,984,92,22);
-   ctx.fillStyle="#8fd6ff";ctx.font="bold 34px system-ui";ctx.fillText(contentMode==="mystery"?"미스터리 다큐멘터리":contentMode==="knowledge"?"과학·지식 다큐멘터리":"생활 아이템",78,118);
    ctx.fillStyle="#fff";ctx.font="900 82px system-ui";
-   const headline=fitLines(ctx,s.head,900,2);let y=770-(headline.length-1)*54;
-   headline.forEach(line=>{ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=22;ctx.fillStyle="#fff";ctx.fillText(line,66,y);ctx.shadowBlur=0;y+=108;});
-   ctx.fillStyle="rgba(5,14,27,.78)";rounded(ctx,52,1110,976,360,28);
+   const headline=fitLines(ctx,s.head,900,2);let y=760-(headline.length-1)*54;
+   headline.forEach(line=>{ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=24;ctx.fillStyle="#fff";ctx.fillText(line,66,y);ctx.shadowBlur=0;y+=108;});
+   ctx.fillStyle="rgba(5,14,27,.80)";rounded(ctx,52,1110,976,360,28);
    ctx.fillStyle="#79d8ff";ctx.fillRect(78,1142,10,280);
    ctx.fillStyle="#f2f7ff";ctx.font="bold 48px system-ui";
    const body=fitLines(ctx,s.body,850,4);y=1205;
    body.forEach(line=>{ctx.fillText(line,112,y);y+=70;});
+  }else{
+   ctx.fillStyle="rgba(3,10,20,.76)";rounded(ctx,52,1190,976,270,30);
+   ctx.fillStyle="#79d8ff";ctx.font="bold 30px system-ui";ctx.fillText("핵심 장면",88,1255);
+   ctx.fillStyle="#fff";ctx.font="bold 54px system-ui";
+   const detail=fitLines(ctx,s.body,850,3);let y=1340;
+   detail.forEach(line=>{ctx.fillText(line,88,y);y+=72;});
   }
   if(index===scenes.length-1){ctx.fillStyle="rgba(5,14,27,.82)";rounded(ctx,68,1580,944,112,24);ctx.fillStyle="#8fd6ff";ctx.font="bold 42px system-ui";ctx.fillText(contentMode==="mystery"?"당신의 생각은?":contentMode==="knowledge"?"새로운 사실을 기억해 주세요":"구매 전 상세 정보를 확인하세요",104,1650);}
   ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="28px system-ui";ctx.fillText(`${index+1} / ${scenes.length}  ·  ${title}`,68,1810);
+  if(s.cutaway){ctx.fillStyle="rgba(121,216,255,.8)";ctx.font="bold 22px system-ui";ctx.fillText("DETAIL SHOT",68,1748);}
   if(sourceAttribution && index===scenes.length-1){ctx.font="20px system-ui";ctx.fillStyle="rgba(255,255,255,.86)";ctx.fillText("출처: "+sourceAttribution.slice(0,75),68,1760);}
   ctx.save();
   const fade=Math.min(1,progress/.16,(1-progress)/.12);
