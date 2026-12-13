@@ -225,9 +225,9 @@ let productVideoElement=null, productVideoObjectUrl=null;
 $("findProductVideo").onclick=()=>{
  const name=(current?.name||$("name").value||$("query").value||"생활용품").trim();
  const q=encodeURIComponent(name+" 공식 제품 사용 영상");
- window.open("https://www.youtube.com/results?search_query="+q,"_blank","noopener");
- window.open("https://www.google.com/search?tbm=vid&q="+q,"_blank","noopener");
- $("clipSearchStatus").textContent="검색 결과가 열렸습니다. 공식 판매자·제조사 제공 영상 또는 재사용 허가가 확인된 영상만 사용하세요.";
+ const url="https://www.youtube.com/results?search_query="+q;
+ const box=$("clipSearchStatus");
+ box.innerHTML="상품 영상 검색 링크가 준비됐어요. 아래 링크를 눌러 열어주세요.<br><a class='button secondary' href='"+url+"' target='_blank' rel='noopener noreferrer'>유튜브에서 영상 검색 열기</a><br><small>공식 판매자·제조사 제공 영상 또는 재사용 허가가 확인된 영상만 사용하세요.</small>";
 };
 $("productVideoFile").onchange=e=>{
  const file=e.target.files?.[0];
