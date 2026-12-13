@@ -617,7 +617,15 @@ async function loadCommonsVideo(source){
   productVideoElement.load();
  });
  await productVideoElement.play();
+ const testCanvas=document.createElement("canvas");testCanvas.width=2;testCanvas.height=2;
+ testCanvas.getContext("2d").drawImage(productVideoElement,0,0,2,2);
+ testCanvas.getContext("2d").getImageData(0,0,1,1);
  sourceVideoUrl=source.filePage;sourceAttribution=source.title+" · "+source.artist+" · "+source.license;
+ if($("sourceTitle"))$("sourceTitle").value=source.title;
+ if($("sourceUrl"))$("sourceUrl").value=source.filePage;
+ if($("rightsStatus"))$("rightsStatus").value="licensed";
+ if($("originalAngle"))$("originalAngle").value="원본 영상을 그대로 번역하지 않고 한국어 해설과 독자적인 장면 구성을 추가했습니다.";
+ $("script").textContent+="\n\n영상 출처: "+source.title+"\n제작자: "+source.artist+"\n라이선스: "+source.license+"\n원본 페이지: "+source.filePage;
  drawCanvas(sceneText);
 }
 $("autoCreateVideo").onclick=async()=>{
@@ -648,7 +656,7 @@ $("autoCreateVideo").onclick=async()=>{
   const srt=scenes.map((s,i)=>{
    const sec=getSceneSeconds(),stamp=t=>{const m=Math.floor(t/60),ss=Math.floor(t%60),ms=Math.round((t-Math.floor(t))*1000);return "00:"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")+","+String(ms).padStart(3,"0");};
    return (i+1)+"\n"+stamp(i*sec)+" --> "+stamp((i+1)*sec)+"\n"+(s.voice||s.body)+"\n";
-  }).join("\n");
+  }).join("\n")+(sourceAttribution?"\n\n영상 출처: "+sourceAttribution+"\n"+sourceVideoUrl:"");
   download("shorts-captions.srt",new Blob([srt],{type:"text/plain;charset=utf-8"}));
   $("downloadVideo").click();
   $("videoStatus").textContent="완료! 영상(WebM)과 한국어 자막(SRT)을 저장했습니다. 현재 버전은 무음 영상이며 음성 자동 합성은 지원하지 않습니다.";
