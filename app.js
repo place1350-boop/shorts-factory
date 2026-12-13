@@ -570,8 +570,9 @@ $("renderVideo").onclick=async()=>{
     const started=performance.now();
     const drawFrame=now=>{
       const elapsed=Math.min(DURATION,(now-started)/1000);
-      const index=Math.min(scenes.length-1,Math.floor(elapsed/SCENE_SECONDS));
-      const progress=(elapsed-index*SCENE_SECONDS)/SCENE_SECONDS;
+      const shotSeconds=getSceneSeconds();
+      const index=Math.min(scenes.length-1,Math.floor(elapsed/shotSeconds));
+      const progress=(elapsed-index*shotSeconds)/shotSeconds;
       drawScene(ctx,scenes,index,Math.min(1,progress));
       $("videoStatus").textContent=`영상 생성 중… ${Math.floor(elapsed)} / ${DURATION}초 · 페이지를 닫지 마세요.`;
       if(elapsed>=DURATION){
