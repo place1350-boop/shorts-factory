@@ -1,4 +1,4 @@
-const CACHE="shorts-factory-v16";
+const CACHE="shorts-factory-v17";
 const FILES=["./","./index.html","./app.js","./manifest.webmanifest"];
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
