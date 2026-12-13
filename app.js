@@ -119,18 +119,7 @@ function updateKoreanVideoSearch(){
   const price=current?.price||$("price").value;
   const benefits=$("benefits").value.split(",").map(x=>x.trim()).filter(Boolean);
   const extra=$("extra").value.trim();
-  const jp=false, style=$("style").value;
-  if(jp){
-    const hook=style==="problem"?"こんな小さな不便、ありませんか？":style==="review"?"毎日に役立つアイテムを紹介！":"これ、知っていましたか？";
-    return [
-      {head:"今日の便利アイテム",body:hook,voice:hook},
-      {head:name,body:"今回チェックするのはこちら。",voice:name+"。今回チェックするのはこちらです。"},
-      {head:"注目ポイント",body:benefits.join("・")||"商品の特徴を販売ページで確認しましょう。",voice:benefits.length?"注目ポイントは"+benefits.join("、")+"です。":"商品の特徴を販売ページで確認しましょう。"},
-      {head:"使い方をチェック",body:extra||"サイズや使い方を商品ページで確認。",voice:extra||"サイズや使い方を商品ページで確認しましょう。"},
-      {head:price?"価格の目安":"購入前に確認",body:price?Number(price).toLocaleString()+"ウォン":"価格・在庫・仕様は販売ページへ",voice:price?"登録時の価格は"+Number(price).toLocaleString()+"ウォンです。":"価格、在庫、仕様は販売ページで確認してください。"},
-      {head:"気になったらチェック",body:"商品情報は販売ページで確認！",voice:"気になったら商品情報をチェックしてみてください。価格や在庫は変更される場合があります。"}
-    ];
-  }
+  const style=$("style").value;
   const hook=style==="problem"?"매일 반복되는 작은 불편, 겪고 계신가요?":style==="review"?"생활을 조금 편하게 해줄 아이템을 소개합니다.":"이런 아이템, 알고 계셨나요?";
   return [
     {head:"오늘의 생활 아이템",body:hook,voice:hook},
@@ -227,7 +216,7 @@ $("speakScript").onclick=()=>{
   if(!("speechSynthesis" in window))return alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");
   speechSynthesis.cancel();const scenes=sceneText.length?sceneText:buildScenes();
   const jp=false;
-  scenes.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang=jp?"ja-JP":"ko-KR";u.rate=1.02;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),i*5000);});
+  scenes.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang=jp?"ja-ko-KR";u.rate=1.02;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),i*5000);});
 };
 $("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();};
 let productVideoElement=null, productVideoObjectUrl=null;
