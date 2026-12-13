@@ -53,11 +53,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
  <div class="actions"><button class="secondary" id="copyScript">대본 복사</button><button class="secondary" id="downloadSrt">자막(SRT) 저장</button></div>
 </section>
 <section class="card">
- <span class="badge">3 · 영상 제작 및 확인</span><h2>9:16 세로 영상 만들기</h2>
- <p class="hint">상품 사진과 문구를 이용해 짧은 자막형 영상(WebM)을 브라우저에서 만듭니다. 실제 촬영 영상이나 상품 사진을 추가하면 더 좋습니다.</p>
- <canvas id="preview" width="720" height="1280"></canvas>
- <div class="actions"><button id="renderVideo" class="green">영상 생성</button><button id="downloadVideo" class="secondary" disabled>영상 저장</button></div>
- <div id="videoStatus" class="hint">영상 생성 전입니다.</div>
+ <span class="badge">3 · 영상 제작 및 확인</span><h2>30초 9:16 세로 영상 만들기</h2>
+ <p class="hint">상품 사진과 장면별 문구로 30초 세로 영상(WebM)을 만듭니다. 음성 미리 듣기는 기기의 한국어 음성을 사용합니다. 브라우저 내보내기 영상에는 음성이 합쳐지지 않으므로 음성은 별도 확인이 필요합니다.</p>
+ <canvas id="preview" width="1080" height="1920"></canvas>
+ <div class="actions"><button id="speakScript" class="secondary">한국어 음성 미리 듣기</button><button id="stopSpeech" class="secondary">음성 정지</button></div>
+ <div class="actions"><button id="renderVideo" class="green">30초 영상 생성</button><button id="downloadVideo" class="secondary" disabled>영상 저장(WebM)</button></div>
+ <div id="videoStatus" class="hint">영상 생성 전입니다. 영상 생성 중에는 이 페이지를 닫지 마세요.</div>
 </section>
 <section class="card">
  <span class="badge">4 · 업로드</span><h2>확인 후 게시하기</h2>
