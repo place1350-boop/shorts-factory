@@ -8,6 +8,7 @@ const sceneText = [];
 let contentMode="knowledge";
 let sourceAttribution="";
 let sourceVideoUrl="";
+let sourceVideos=[];
 const knowledgeBank = {
  "우주":[
   {title:"우주에서는 소리가 들리지 않을까?",hook:"우주에서 폭발이 일어나도 소리가 들리지 않는 이유, 알고 있나요?",facts:["소리는 공기나 물 같은 매질의 진동으로 전달됩니다.","우주 공간은 대부분 진공에 가까워 소리를 전달할 매질이 거의 없습니다.","그래서 우주 공간을 직접 지나가는 소리는 들을 수 없습니다."],payoff:"영화 속 우주 전투 장면의 큰 폭발음은 관객을 위한 연출입니다.",source:"NASA의 진공·소리 설명 자료를 참고해 추가 확인하세요."},
@@ -375,11 +376,12 @@ function drawScene(ctx,scenes,index,progress){
   const s=scenes[index]||scenes[0]; const title=sceneText[0]?.head||"오늘의 발견";
   ctx.clearRect(0,0,W,H);
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#111d34");grad.addColorStop(1,"#07101e");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  if(contentMode!=="product" && (!productVideoElement || productVideoElement.paused)) drawAutoVisual(ctx,s,index,progress);
-  if(!batchRendering && productVideoElement && productVideoElement.readyState>=2 && !productVideoElement.paused){
+  const footage=sourceVideos.length?sourceVideos[Math.min(sourceVideos.length-1,Math.floor(index/(scenes.length/sourceVideos.length)))].video:productVideoElement;
+  if(contentMode!=="product" && (!footage || footage.paused)) drawAutoVisual(ctx,s,index,progress);
+  if(!batchRendering && footage && footage.readyState>=2 && !footage.paused){
     ctx.save();
     ctx.globalAlpha=.88;
-    drawImageCover(ctx,productVideoElement,0,0,W,H,1.04+progress*.05);
+    drawImageCover(ctx,footage,0,0,W,H,1.04+progress*.05);
     ctx.restore();
     const shade=ctx.createLinearGradient(0,0,0,H);
     shade.addColorStop(0,"rgba(4,10,20,.12)");
@@ -558,7 +560,7 @@ $("renderVideo").onclick=async()=>{
       $("downloadVideo").disabled=!videoBlob.size;
       $("videoStatus").textContent=`완료: 약 30초 · 1080×1920 · ${narrationFile?"내레이션 포함":"무음"} · ${Math.round(videoBlob.size/1024/1024*10)/10}MB · WebM`;
       mixedStream.getTracks().forEach(t=>t.stop());
-      if(productVideoElement)productVideoElement.pause();
+      if(productVideoElement)productVideoElement.pause();sourceVideos.forEach(x=>x.video.pause());
       if(audioContext){try{await audioContext.close();}catch(e){}}
       if(wakeLock){try{await wakeLock.release();}catch(e){} wakeLock=null;}
       $("renderVideo").disabled=false;
@@ -587,46 +589,82 @@ $("renderVideo").onclick=async()=>{
   }
 };
 $("downloadVideo").onclick=()=>{if(videoBlob)download("shorts-factory-30s.webm",videoBlob);};
-async function findLicensedCommonsVideo(topic){
+function englishTopicQuery(topic){
+ const t=(topic||"").toLowerCase();
+ const map=[
+  [/비행기|항공기|창문/,"airplane aircraft cabin window"],
+  [/바다|해양|파도|해달/,"ocean sea waves marine wildlife"],
+  [/비|빗물|무지개|번개|구름/,"rain storm clouds weather"],
+  [/문어|오징어/,"octopus underwater marine animal"],
+  [/벌|꿀벌/,"honey bee pollination"],
+  [/수달/,"otter wildlife water"],
+  [/달|행성|우주|태양|별/,"moon planets outer space astronomy"],
+  [/뇌|잠|수면|하품|피부|인체|손가락/,"human body brain sleep anatomy"],
+  [/돌|유적|로마|역사|건축|스톤헨지/,"ancient ruins archaeology historical architecture"],
+  [/눈|착시|심리/,"optical illusion eye psychology"],
+  [/전자레인지|파동|빛|하늘|하늘색/,"science physics light waves experiment"]
+ ];
+ for(const [re,q] of map)if(re.test(t))return q;
  const category=contentMode==="knowledge"?$("knowledgeCategory").value:$("mysteryCategory").value;
- const terms={"우주":"space astronomy planets stars","인체":"human body anatomy biology","동물":"wildlife animals nature","과학":"science physics experiment","생활상식":"everyday science nature","자연현상":"natural phenomenon weather","역사 속 수수께끼":"ancient history archaeology","심리·착시":"optical illusion psychology","우주의 미스터리":"space astronomy nebula"};
- const q=(terms[category]||category+" science")+" "+(topic||"documentary");
- const api="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q+" filetype:video filemime:video/webm")+"&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|extmetadata&format=json&origin=*";
- const response=await fetch(api);if(!response.ok)throw new Error("공개 영상 검색 서버에 연결하지 못했습니다.");
- const data=await response.json();
- for(const page of Object.values(data.query?.pages||{})){
-  const info=page.imageinfo?.[0];if(!info?.url||!info.url.toLowerCase().includes(".webm"))continue;
-  const meta=info.extmetadata||{};
-  const license=(meta.LicenseShortName?.value||meta.UsageTerms?.value||"").replace(/<[^>]*>/g,"").trim();
-  if(!/^(CC0|CC BY|CC BY-SA|Public domain)/i.test(license)||/NC|ND|Non.?commercial|No.?Derivatives/i.test(license))continue;
-  const artist=(meta.Artist?.value||"Unknown creator").replace(/<[^>]*>/g,"").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
-  const title=(meta.ObjectName?.value||page.title.replace(/^File:/,"")).replace(/<[^>]*>/g,"");
-  return {url:info.url,title,artist,license,filePage:info.descriptionurl||"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replace(/ /g,"_"))};
- }
- return null;
+ const fallback={"우주":"space astronomy planets stars","인체":"human body anatomy biology","동물":"wildlife animals nature","과학":"science physics experiment","생활상식":"everyday science nature","자연현상":"natural phenomenon weather","역사 속 수수께끼":"ancient history archaeology","심리·착시":"optical illusion psychology","우주의 미스터리":"space astronomy nebula"};
+ return fallback[category]||"science nature documentary";
 }
-async function loadCommonsVideo(source){
- if(productVideoObjectUrl){URL.revokeObjectURL(productVideoObjectUrl);productVideoObjectUrl=null;}
- productVideoElement=document.createElement("video");
- productVideoElement.crossOrigin="anonymous";productVideoElement.src=source.url;
- productVideoElement.muted=true;productVideoElement.loop=true;productVideoElement.playsInline=true;productVideoElement.preload="auto";
- await new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>reject(new Error("영상 파일 로딩 시간이 초과됐습니다.")),18000);
-  productVideoElement.oncanplay=()=>{clearTimeout(timer);resolve();};
-  productVideoElement.onerror=()=>{clearTimeout(timer);reject(new Error("영상 형식 또는 연결 문제로 재생할 수 없습니다."));};
-  productVideoElement.load();
- });
- await productVideoElement.play();
- const testCanvas=document.createElement("canvas");testCanvas.width=2;testCanvas.height=2;
- testCanvas.getContext("2d").drawImage(productVideoElement,0,0,2,2);
- testCanvas.getContext("2d").getImageData(0,0,1,1);
- sourceVideoUrl=source.filePage;sourceAttribution=source.title+" · "+source.artist+" · "+source.license;
- if($("sourceTitle"))$("sourceTitle").value=source.title;
- if($("sourceUrl"))$("sourceUrl").value=source.filePage;
+async function findLicensedCommonsVideos(topic){
+ const q="filetype:video "+englishTopicQuery(topic);
+ const params=new URLSearchParams({action:"query",generator:"search",gsrsearch:q,gsrnamespace:"6",gsrlimit:"40",prop:"imageinfo",iiprop:"url|mime|size|duration|extmetadata",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|ObjectName|Credit",format:"json",origin:"*"});
+ const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString());
+ if(!response.ok)throw new Error("Wikimedia Commons 검색에 실패했습니다.");
+ const data=await response.json();
+ const candidates=[];
+ for(const page of Object.values(data.query?.pages||{})){
+  const info=page.imageinfo?.[0];if(!info?.url)continue;
+  const mime=(info.mime||"").toLowerCase();
+  if(!mime.startsWith("video/")||!["video/webm","video/ogg","video/mp4"].includes(mime))continue;
+  if(info.size && info.size>120*1024*1024)continue;
+  const meta=info.extmetadata||{};
+  const license=(meta.LicenseShortName?.value||"").replace(/<[^>]*>/g,"").trim();
+  if(!/^(CC0|CC BY(?:-SA)?(?:\s|$)|Public domain)/i.test(license))continue;
+  if(/NC|ND|Non.?commercial|No.?Derivatives/i.test(license))continue;
+  const artist=(meta.Artist?.value||meta.Credit?.value||"Unknown creator").replace(/<[^>]*>/g,"").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  const title=(meta.ObjectName?.value||page.title.replace(/^File:/,"")).replace(/<[^>]*>/g,"");
+  const filePage=info.descriptionurl||"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replace(/ /g,"_"));
+  candidates.push({url:info.url,title,artist,license,licenseUrl:meta.LicenseUrl?.value||"",filePage,mime,size:info.size||0});
+ }
+ return candidates;
+}
+async function prepareLicensedFootage(topic){
+ sourceVideos=[];sourceAttribution="";sourceVideoUrl="";
+ const candidates=await findLicensedCommonsVideos(topic);
+ const unique=candidates.filter((v,i)=>candidates.findIndex(x=>x.url===v.url)===i).slice(0,16);
+ for(const source of unique){
+  if(sourceVideos.length>=3)break;
+  const video=document.createElement("video");
+  video.crossOrigin="anonymous";video.src=source.url;video.muted=true;video.loop=true;video.playsInline=true;video.preload="auto";
+  try{
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error("video load timeout")),10000);
+    video.oncanplay=()=>{clearTimeout(timer);resolve();};
+    video.onerror=()=>{clearTimeout(timer);reject(new Error("unsupported media or CORS"));};
+    video.load();
+   });
+   await video.play();
+   const test=document.createElement("canvas");test.width=2;test.height=2;
+   const tc=test.getContext("2d");tc.drawImage(video,0,0,2,2);tc.getImageData(0,0,1,1);
+   sourceVideos.push({video,source});
+  }catch(e){video.pause();video.removeAttribute("src");video.load();}
+ }
+ if(!sourceVideos.length)throw new Error("브라우저에서 재생·합성할 수 있는 적합한 공개 영상이 없습니다.");
+ sourceAttribution=sourceVideos.map(x=>x.source.title+" · "+x.source.artist+" · "+x.source.license).join(" / ");
+ sourceVideoUrl=sourceVideos.map(x=>x.source.filePage).join("\n");
+ productVideoElement=sourceVideos[0].video;
+ sourceVideos.forEach(x=>{x.video.play().catch(()=>{});});
+ if($("sourceTitle"))$("sourceTitle").value=sourceVideos.map(x=>x.source.title).join(" | ");
+ if($("sourceUrl"))$("sourceUrl").value=sourceVideoUrl;
  if($("rightsStatus"))$("rightsStatus").value="licensed";
- if($("originalAngle"))$("originalAngle").value="원본 영상을 그대로 번역하지 않고 한국어 해설과 독자적인 장면 구성을 추가했습니다.";
- $("script").textContent+="\n\n영상 출처: "+source.title+"\n제작자: "+source.artist+"\n라이선스: "+source.license+"\n원본 페이지: "+source.filePage;
+ if($("originalAngle"))$("originalAngle").value="해외 원본은 참고 영상으로만 사용하고 한국어 해설·자막·장면 편집을 새로 구성했습니다.";
+ $("script").textContent+="\n\n[해외 영상 출처 및 라이선스]\n"+sourceVideos.map((x,i)=>(i+1)+". "+x.source.title+"\n제작자: "+x.source.artist+"\n라이선스: "+x.source.license+"\n원본: "+x.source.filePage).join("\n\n");
  drawCanvas(sceneText);
+ return sourceVideos.length;
 }
 $("autoCreateVideo").onclick=async()=>{
 
@@ -638,7 +676,7 @@ $("autoCreateVideo").onclick=async()=>{
   if(!scenes.length)throw new Error("대본을 만들지 못했습니다.");
   $("autoSourceStatus").textContent="공개 라이선스 해외 영상을 검색하고 있습니다.";
   sourceAttribution="";sourceVideoUrl="";
-  try{const source=await findLicensedCommonsVideo(scenes[0].head);if(source){await loadCommonsVideo(source);$("autoSourceStatus").textContent="영상 확보 완료: "+source.title+" · "+source.license+" · "+source.filePage;}else{productVideoElement=null;$("autoSourceStatus").textContent="적합한 공개 영상이 없어 주제별 그래픽으로 제작합니다.";}}catch(sourceErr){productVideoElement=null;$("autoSourceStatus").textContent="해외 영상 검색 실패: "+sourceErr.message+" · 주제별 그래픽으로 제작합니다.";}
+  try{const count=await prepareLicensedFootage(scenes[0].head);$("autoSourceStatus").textContent=count+"개의 공개 라이선스 영상 확보 · 장면별로 나눠 삽입합니다.";}catch(sourceErr){sourceVideos=[];productVideoElement=null;$("autoSourceStatus").textContent="해외 영상 사용 불가: "+sourceErr.message+" · 자체 그래픽으로 제작합니다.";}
   $("videoStatus").textContent="영상과 한국어 자막을 합성합니다.";
   $("downloadVideo").disabled=true;
   $("renderVideo").click();
@@ -656,10 +694,10 @@ $("autoCreateVideo").onclick=async()=>{
   const srt=scenes.map((s,i)=>{
    const sec=getSceneSeconds(),stamp=t=>{const m=Math.floor(t/60),ss=Math.floor(t%60),ms=Math.round((t-Math.floor(t))*1000);return "00:"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")+","+String(ms).padStart(3,"0");};
    return (i+1)+"\n"+stamp(i*sec)+" --> "+stamp((i+1)*sec)+"\n"+(s.voice||s.body)+"\n";
-  }).join("\n")+(sourceAttribution?"\n\n영상 출처: "+sourceAttribution+"\n"+sourceVideoUrl:"");
+  }).join("\n")+(sourceAttribution?"\n\n[영상 출처 및 라이선스]\n"+sourceAttribution+"\n"+sourceVideoUrl:"");
   download("shorts-captions.srt",new Blob([srt],{type:"text/plain;charset=utf-8"}));
   $("downloadVideo").click();
-  $("videoStatus").textContent="완료! 영상(WebM)과 한국어 자막(SRT)을 저장했습니다. 현재 버전은 무음 영상이며 음성 자동 합성은 지원하지 않습니다.";
+  $("videoStatus").textContent="완료! 영상(WebM)과 한국어 자막(SRT)을 저장했습니다. "+(sourceVideos.length?sourceVideos.length+"개 공개 라이선스 영상 사용.":"자체 그래픽 사용.")+" 음성은 자동 합성되지 않아 녹음이 필요합니다.";
  }catch(err){$("videoStatus").textContent="자동 제작 중단: "+err.message;}
  finally{btn.disabled=false;}
 };
