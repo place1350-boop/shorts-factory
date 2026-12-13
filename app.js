@@ -381,7 +381,7 @@ function drawScene(ctx,scenes,index,progress){
   ctx.clearRect(0,0,W,H);
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#111d34");grad.addColorStop(1,"#07101e");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
   const footage=sourceVideos.length?sourceVideos[Math.min(sourceVideos.length-1,Math.floor(index/(scenes.length/sourceVideos.length)))].video:productVideoElement;
-  if(contentMode!=="product" && (!footage || footage.paused)) drawAutoVisual(ctx,s,index,progress);
+  if(contentMode!=="product" && (batchRendering || !footage || footage.paused || footage.readyState<2)) drawAutoVisual(ctx,s,index,progress);
   if(!batchRendering && footage && footage.readyState>=2 && !footage.paused){
     ctx.save();
     ctx.globalAlpha=.88;
