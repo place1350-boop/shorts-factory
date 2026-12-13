@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 </section>
 <section class="card">
  <span class="badge">2 · 콘텐츠 설정</span><h2>영상 콘셉트</h2>
- <div class="row"><div><label>게시 채널</label><select id="channel"><option value="youtube">한국 유튜브 쇼츠</option><option value="kr_ig">한국 인스타 릴스</option><option value="jp_ig">일본 인스타 릴스</option></select></div><div><label>영상 분위기</label><select id="style"><option value="curiosity">호기심 유발형</option><option value="review">실용 리뷰형</option><option value="problem">문제 해결형</option></select></div></div>
+ <div class="row"><div><label>게시 채널</label><select id="channel"><option value="youtube">한국 유튜브 쇼츠</option><option value="kr_ig">한국 인스타 릴스</option></select></div><div><label>영상 분위기</label><select id="style"><option value="curiosity">호기심 유발형</option><option value="review">실용 리뷰형</option><option value="problem">문제 해결형</option></select></div></div>
  <label>핵심 장점(쉼표로 구분)</label><input id="benefits" placeholder="예: 작고 가벼움, 보관 편리, 간편한 사용">
  <label>추가로 전달할 내용</label><textarea id="extra" placeholder="직접 확인한 특징만 입력하세요. 확인되지 않은 성능이나 효과는 쓰지 않습니다."></textarea>
  <div class="actions"><button id="makeScript">대본 만들기</button></div>
@@ -65,9 +65,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 </section>
 <section class="card">
  <span class="badge">3 · 영상 제작 및 확인</span><h2>30초 9:16 세로 영상 만들기</h2>
- <p class="hint">상품 관련 영상을 찾아보고, 사용 허가가 있는 판매자 영상이나 직접 촬영한 클립을 선택해 리뷰 쇼츠로 편집합니다. 다른 사람의 영상은 허가 없이 내려받거나 재사용하지 마세요.</p>
+ <p class="hint">국내 상품의 한국어 영상 자료만 검색합니다. 사용 허가가 있는 판매자 영상이나 직접 촬영한 클립만 편집에 사용할 수 있습니다. 다른 사람의 영상은 허가 없이 내려받거나 재사용하지 마세요.</p>
  <div class="actions"><a id="findProductVideo" class="button secondary" href="https://www.youtube.com/results?search_query=%EC%83%9D%ED%99%9C%EC%9A%A9%ED%92%88%20%EC%A0%9C%ED%92%88%20%EC%82%AC%EC%9A%A9%20%EC%98%81%EC%83%81">유튜브에서 상품 영상 검색하기</a></div>
- <div id="clipSearchStatus" class="hint">상품명을 기준으로 유튜브·웹 동영상 검색을 엽니다. 검색 결과에서 사용 권한을 확인하세요.</div>
+ <div id="clipSearchStatus" class="hint">선택한 상품명으로 한국어 영상 검색을 엽니다. 검색 결과에서 사용 권한을 확인하세요.</div>
  <label>제품 영상 클립 추가(직접 촬영 또는 사용 허가 영상)</label><input id="productVideoFile" type="file" accept="video/*">
  <div id="clipStatus" class="hint">선택한 영상 클립이 리뷰 장면의 배경으로 재생됩니다.</div>
  <label>내레이션 음성 파일(선택 · 영상에 포함)</label><input id="voiceFile" type="file" accept="audio/*">
