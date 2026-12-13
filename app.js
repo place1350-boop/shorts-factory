@@ -105,12 +105,21 @@ $("addProduct").onclick=()=>{
   const p={name,price:$("price").value,rating:$("rating").value,url:$("url").value.trim(),image:imageData||""};
   saved.unshift(p); current=p; persist(); alert("상품 후보를 저장했어요.");
 };
-function buildScenes(){
+
+function updateKoreanVideoSearch(){
+ const link=$("findProductVideo");
+ const productName=(current?.name || $("name").value || "생활용품").trim();
+ if(!link)return;
+ const q=productName+" 사용법 리뷰 제품 영상";
+ link.href="https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+ link.textContent="한국어 상품 영상 검색: "+(productName.length>18?productName.slice(0,18)+"…":productName);
+}
+\nfunction buildScenes(){
   const name=current?.name||$("name").value.trim()||"오늘의 생활 아이템";
   const price=current?.price||$("price").value;
   const benefits=$("benefits").value.split(",").map(x=>x.trim()).filter(Boolean);
   const extra=$("extra").value.trim();
-  const jp=$("channel").value==="jp_ig", style=$("style").value;
+  const jp=false, style=$("style").value;
   if(jp){
     const hook=style==="problem"?"こんな小さな不便、ありませんか？":style==="review"?"毎日に役立つアイテムを紹介！":"これ、知っていましたか？";
     return [
@@ -122,7 +131,7 @@ function buildScenes(){
       {head:"気になったらチェック",body:"商品情報は販売ページで確認！",voice:"気になったら商品情報をチェックしてみてください。価格や在庫は変更される場合があります。"}
     ];
   }
-  const hook=style==="problem"?"毎일 반복되는 작은 불편, 겪고 계신가요?":style==="review"?"생활을 조금 편하게 해줄 아이템을 소개합니다.":"이런 아이템, 알고 계셨나요?";
+  const hook=style==="problem"?"매일 반복되는 작은 불편, 겪고 계신가요?":style==="review"?"생활을 조금 편하게 해줄 아이템을 소개합니다.":"이런 아이템, 알고 계셨나요?";
   return [
     {head:"오늘의 생활 아이템",body:hook,voice:hook},
     {head:name,body:"오늘 살펴볼 제품은 바로 이 상품입니다.",voice:"오늘 살펴볼 제품은 바로 "+name+"입니다."},
@@ -138,7 +147,7 @@ function makeScript(){
     current={name:n,price:$("price").value,url:$("url").value};
   }
   const scenes=buildScenes(); sceneText.splice(0,sceneText.length,...scenes);
-  const jp=$("channel").value==="jp_ig";
+  const jp=false;
   const disclosure=jp?"広告・アフィリエイトリンクを含む場合があります。":"이 게시물에는 제휴 링크가 포함될 수 있습니다.";
   $("script").textContent=scenes.map((s,i)=>`[장면 ${i+1}]\n${s.head}\n${s.voice}`).join("\n\n")+"\n\n"+disclosure;
   drawCanvas(scenes);
@@ -217,7 +226,7 @@ $("downloadSrt").onclick=()=>{
 $("speakScript").onclick=()=>{
   if(!("speechSynthesis" in window))return alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");
   speechSynthesis.cancel();const scenes=sceneText.length?sceneText:buildScenes();
-  const jp=$("channel").value==="jp_ig";
+  const jp=false;
   scenes.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang=jp?"ja-JP":"ko-KR";u.rate=1.02;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),i*5000);});
 };
 $("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();};
@@ -334,5 +343,5 @@ $("renderVideo").onclick=async()=>{
   }
 };
 $("downloadVideo").onclick=()=>{if(videoBlob)download("shorts-factory-30s.webm",videoBlob);};
-drawProducts();drawCanvas(buildScenes());
+drawProducts();updateKoreanVideoSearch();drawCanvas(buildScenes());
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
