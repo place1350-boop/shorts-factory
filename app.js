@@ -188,7 +188,7 @@ function buildScenes(){
       {head:"여기서 중요한 점",body:fact.facts[1],voice:fact.facts[1]},
       {head:"과학적으로 보면",body:fact.facts[2],voice:fact.facts[2]},
       {head:"핵심 정리",body:fact.payoff,voice:fact.payoff},
-      {head:"한 줄 정리",body:fact.payoff,voice:fact.payoff}
+      {head:"마지막으로",body:"다음에 이 현상을 보면 오늘의 원리를 떠올려 보세요.",voice:"다음에 이 현상을 보면 오늘의 원리를 떠올려 보세요."}
     ]);
   }
   const name=current?.name||$("name").value.trim()||"오늘의 생활 아이템";
@@ -210,7 +210,7 @@ function makeScript(){
   if(contentMode==="knowledge" || contentMode==="mystery"){
     const scenes=buildScenes(); sceneText.splice(0,sceneText.length,...scenes);
     const title=scenes[0].head;
-    $("script").textContent=scenes.map((s,i)=>`[장면 ${i+1}]\n${s.head}\n${s.voice}`).join("\n\n")+(contentMode==="mystery"?"\n\n호기심·미스터리 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.":"\n\n정보형 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.");
+    $("script").textContent=scenes.map((s,i)=>({s,i})).filter(x=>x.s.voice).map(({s,i},n)=>`[내레이션 ${n+1}]\n${s.head}\n${s.voice}`).join("\n\n")+(contentMode==="mystery"?"\n\n호기심·미스터리 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.":"\n\n정보형 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.");
     drawCanvas(scenes); return;
   }
   if(!current){
@@ -429,10 +429,10 @@ function download(name,blob){
   const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);
 }
 $("downloadSrt").onclick=()=>{
-  const scenes=sceneText.length?sceneText:buildScenes();const s=scenes.map((s,i)=>{
+  const scenes=sceneText.length?sceneText:buildScenes();const s=scenes.map((scene,i)=>({scene,i})).filter(x=>x.scene.voice).map(({scene,i},n)=>{
     const shotSeconds=2.5;const start=i*shotSeconds,end=(i+1)*shotSeconds;
-    const stamp=t=>`00:00:${String(t).padStart(2,"0")},000`;
-    return `${i+1}\n${stamp(start)} --> ${stamp(end)}\n${s.voice}\n`;
+    const stamp=t=>{const m=Math.floor(t/60),ss=Math.floor(t%60),ms=Math.round((t-Math.floor(t))*1000);return "00:"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")+","+String(ms).padStart(3,"0");};
+    return `${n+1}\n${stamp(start)} --> ${stamp(end)}\n${scene.voice}\n`;
   }).join("\n");
   download("shorts-captions.srt",new Blob([s],{type:"text/plain;charset=utf-8"}));
 };
@@ -734,9 +734,9 @@ $("autoCreateVideo").onclick=async()=>{
    setTimeout(poll,350);
   });
   $("videoStatus").textContent="영상 생성 완료. 자막과 영상을 저장합니다.";
-  const srt=scenes.map((s,i)=>({s,i})).filter(x=>x.s.voice||x.s.body).map(({s,i},n)=>{
+  const srt=scenes.map((s,i)=>({s,i})).filter(x=>x.s.voice).map(({s,i},n)=>{
    const sec=getSceneSeconds(),stamp=t=>{const m=Math.floor(t/60),ss=Math.floor(t%60),ms=Math.round((t-Math.floor(t))*1000);return "00:"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")+","+String(ms).padStart(3,"0");};
-   return (n+1)+"\n"+stamp(i*sec)+" --> "+stamp((i+1)*sec)+"\n"+(s.voice||s.body)+"\n";
+   return (n+1)+"\n"+stamp(i*sec)+" --> "+stamp((i+1)*sec)+"\n"+s.voice+"\n";
   }).join("\n")+(sourceAttribution?"\n\n[영상 출처 및 라이선스]\n"+sourceAttribution+"\n"+sourceVideoUrl:"");
   download("shorts-captions.srt",new Blob([srt],{type:"text/plain;charset=utf-8"}));
   $("downloadVideo").click();
