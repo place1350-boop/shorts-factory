@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 let saved = [], current = null, imageData = null, videoBlob = null, renderTimer = null, narrationFile = null, wakeLock = null, batchRendering = false;
 try { saved = JSON.parse(localStorage.getItem("sf_products") || "[]"); } catch { saved = []; }
 const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 5;
+const getSceneSeconds=()=>contentMode==="product"?5:2.5;
 const sceneText = [];
 
 let contentMode="product";
@@ -583,6 +584,38 @@ $("renderVideo").onclick=async()=>{
   }
 };
 $("downloadVideo").onclick=()=>{if(videoBlob)download("shorts-factory-30s.webm",videoBlob);};
+$("autoCreateVideo").onclick=async()=>{
+ if(contentMode==="product"){alert("원클릭 자동 제작은 현재 지식·미스터리 모드에서 사용할 수 있습니다. 먼저 콘텐츠 종류를 바꿔 주세요.");return;}
+ const btn=$("autoCreateVideo");
+ btn.disabled=true;
+ try{
+  makeScript();
+  const scenes=sceneText.slice();
+  if(!scenes.length)throw new Error("대본을 만들지 못했습니다.");
+  $("videoStatus").textContent="1/3 대본과 장면 구성을 완료했습니다. 영상 제작을 시작합니다.";
+  $("downloadVideo").disabled=true;
+  $("renderVideo").click();
+  await new Promise((resolve,reject)=>{
+   const started=Date.now();
+   const poll=()=>{
+    if(!$("renderVideo").disabled && videoBlob){resolve();return;}
+    if(!$("renderVideo").disabled && !videoBlob && Date.now()-started>4000){reject(new Error($("videoStatus").textContent||"영상 생성 실패"));return;}
+    if(Date.now()-started>55000){reject(new Error("영상 생성 시간이 초과됐습니다. 페이지를 유지하고 다시 시도해 주세요."));return;}
+    setTimeout(poll,350);
+   };
+   setTimeout(poll,350);
+  });
+  $("videoStatus").textContent="2/3 영상 생성 완료. 자막과 영상을 저장합니다.";
+  const srt=scenes.map((s,i)=>{
+   const sec=getSceneSeconds(),stamp=t=>{const m=Math.floor(t/60),ss=Math.floor(t%60),ms=Math.round((t-Math.floor(t))*1000);return "00:"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")+","+String(ms).padStart(3,"0");};
+   return (i+1)+"\n"+stamp(i*sec)+" --> "+stamp((i+1)*sec)+"\n"+(s.voice||s.body)+"\n";
+  }).join("\n");
+  download("shorts-captions.srt",new Blob([srt],{type:"text/plain;charset=utf-8"}));
+  $("downloadVideo").click();
+  $("videoStatus").textContent="3/3 완료! 영상(WebM)과 자막(SRT)을 저장했습니다. 음성은 별도 녹음/파일 삽입이 필요합니다.";
+ }catch(err){$("videoStatus").textContent="자동 제작 중단: "+err.message;}
+ finally{btn.disabled=false;}
+};
 
 async function renderSavedProductsBatch(){
   const items=saved.slice(0,3);
