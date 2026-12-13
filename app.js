@@ -167,25 +167,25 @@ function expandDocumentaryShots(scenes){
 function buildScenes(){
   if(contentMode==="mystery"){
     const fact=chooseMysteryFact();
-    return [
+    return expandDocumentaryShots([
       {head:fact.title,body:fact.hook,voice:fact.hook},
       {head:"첫 번째 단서",body:fact.facts[0],voice:fact.facts[0]},
       {head:"두 번째 단서",body:fact.facts[1],voice:fact.facts[1]},
       {head:"아직 남은 의문",body:fact.facts[2],voice:fact.facts[2]},
       {head:"진짜 핵심",body:fact.payoff,voice:fact.payoff},
-      {head:"다음 미스터리",body:"다음에는 또 다른 흥미로운 이야기를 소개합니다.",voice:"다음 미스터리도 궁금하다면 함께해 주세요."}
-    ];
+      {head:"마지막 질문",body:"이 현상에서 가장 놀라운 점은 무엇일까요?",voice:"이 현상에서 가장 놀라운 점은 무엇일까요?"}
+    ]);
   }
   if(contentMode==="knowledge"){
     const fact=chooseKnowledgeFact();
-    return [
+    return expandDocumentaryShots([
       {head:fact.title,body:fact.hook,voice:fact.hook},
       {head:"첫 번째 사실",body:fact.facts[0],voice:fact.facts[0]},
       {head:"여기서 중요한 점",body:fact.facts[1],voice:fact.facts[1]},
       {head:"과학적으로 보면",body:fact.facts[2],voice:fact.facts[2]},
       {head:"핵심 정리",body:fact.payoff,voice:fact.payoff},
-      {head:"오늘의 지식",body:"더 많은 생활·과학 상식은 다음 영상에서!",voice:"이런 지식이 흥미로웠다면 다음 영상도 함께해 주세요."}
-    ];
+      {head:"한 줄 정리",body:fact.payoff,voice:fact.payoff}
+    ]);
   }
   const name=current?.name||$("name").value.trim()||"오늘의 생활 아이템";
   const price=current?.price||$("price").value;
