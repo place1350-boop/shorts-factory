@@ -73,29 +73,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
  <label>생성된 대본</label><pre id="script">상품을 저장한 다음 대본 만들기를 눌러주세요.</pre>
  <div class="actions"><button class="secondary" id="copyScript">대본 복사</button><button class="secondary" id="downloadSrt">자막(SRT) 저장</button></div>
 </section>
-<section class="card">
- <span class="badge">3 · 오리지널 콘텐츠와 수익화 점검</span><h2>해외 소재를 내 콘텐츠로 재구성하기</h2>
- <p class="hint">외국 영상의 자막만 번역하거나 장면을 이어 붙이는 방식은 피하세요. 소재에서 아이디어만 얻고, 직접 쓴 한국어 대본·해설·구성과 사용 권한이 확인된 영상으로 제작하세요. 이 점검은 수익화 승인을 보장하지 않습니다.</p>
- <label>참고한 소재·자료 제목</label><input id="sourceTitle" placeholder="예: 해외 과학 채널의 심해 생물 영상">
- <label>참고 자료 주소(선택)</label><input id="sourceUrl" type="url" placeholder="자료 URL 또는 논문·공식기관 페이지">
- <label>내가 새롭게 더한 관점</label><textarea id="originalAngle" placeholder="예: 단순 번역 대신 한국 시청자가 궁금해할 원리와 반전 설명을 추가"></textarea>
- <label>영상·음원 사용 권한</label><select id="rightsStatus"><option value="own">직접 촬영·직접 제작</option><option value="licensed">상업적 이용이 허용된 라이선스 확인</option><option value="permission">권리자의 명시적 허가 확인</option><option value="unknown">확인되지 않음 — 게시 보류</option></select>
- <p class="hint">참고 자료는 사실 확인용으로 기록하세요. 출처를 표시하는 것만으로 영상·음원 사용 권한이 생기지는 않습니다.</p>
- <label>게시 전 확인</label><div class="hint">
-  <label><input class="publish-check" type="checkbox" value="대본을 직접 작성했고 번역문을 그대로 사용하지 않음"> 대본을 직접 작성했고 번역문을 그대로 사용하지 않음</label>
-  <label><input class="publish-check" type="checkbox" value="내레이션·해설·분석 등 독창적인 가치를 추가함"> 내레이션·해설·분석 등 독창적인 가치를 추가함</label>
-  <label><input class="publish-check" type="checkbox" value="영상과 음원의 상업적 이용 권한을 확인함"> 영상과 음원의 상업적 이용 권한을 확인함</label>
-  <label><input class="publish-check" type="checkbox" value="사실관계와 출처를 확인함"> 사실관계와 출처를 확인함</label>
-  <label><input class="publish-check" type="checkbox" value="반복·대량생산형 템플릿 영상이 되지 않도록 구성함"> 반복·대량생산형 템플릿 영상이 되지 않도록 구성함</label>
- </div>
- <div class="actions"><button id="copyPublishChecklist" class="secondary" type="button">점검 결과 복사</button></div>
- <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
- <h2>쇼츠 성과 기록</h2><p class="hint">게시 후 유튜브 스튜디오의 실제 수치를 직접 기록하세요. 기록은 현재 브라우저에만 저장됩니다.</p>
- <label>영상 제목</label><input id="logTitle" placeholder="예: 문어의 심장은 왜 세 개일까?">
- <div class="row"><div><label>조회수</label><input id="logViews" type="number" min="0" placeholder="0"></div><div><label>좋아요</label><input id="logLikes" type="number" min="0" placeholder="0"></div></div>
- <label>구독자 변화(+/-)</label><input id="logSubs" type="number" placeholder="예: 3 또는 -1">
- <div class="actions"><button id="saveShortsLog" class="green" type="button">성과 저장</button></div><div id="shortsLog"></div>
-</section>
+
 <section class="card">
  <span class="badge">4 · 영상 제작 및 확인</span><h2>30초 9:16 세로 영상 만들기</h2>
  <p class="hint">상식·미스터리 모드에서는 주제에 맞는 움직이는 그래픽을 자동으로 그려 30초 영상에 넣습니다. 별도 영상 파일 없이 제작할 수 있습니다. 실제 생성형 AI가 만든 실사 영상은 API나 외부 AI 서비스 없이 제공할 수 없습니다.</p>
