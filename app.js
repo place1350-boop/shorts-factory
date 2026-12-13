@@ -610,6 +610,46 @@ function englishTopicQuery(topic){
  const fallback={"우주":"space astronomy planets stars","인체":"human body anatomy biology","동물":"wildlife animals nature","과학":"science physics experiment","생활상식":"everyday science nature","자연현상":"natural phenomenon weather","역사 속 수수께끼":"ancient history archaeology","심리·착시":"optical illusion psychology","우주의 미스터리":"space astronomy nebula"};
  return fallback[category]||"science nature documentary";
 }
+async function captureBrowserNarration(scenes){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!("speechSynthesis" in window))throw new Error("이 기기에서는 음성 자동 녹음을 지원하지 않습니다.");
+ const text=scenes.map(s=>s.voice||s.body||s.head).filter(Boolean);
+ if(!text.length)throw new Error("읽을 대본이 없습니다.");
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ const mime=["audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+ const rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+ const chunks=[];
+ rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
+ const finished=new Promise((resolve,reject)=>{rec.onerror=()=>reject(new Error("음성 녹음 중 오류가 발생했습니다."));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||"audio/webm"}));});
+ const voices=await new Promise(resolve=>{
+  const list=speechSynthesis.getVoices();if(list.length)return resolve(list);
+  let done=false;const timer=setTimeout(()=>{if(!done){done=true;resolve(speechSynthesis.getVoices());}},900);
+  speechSynthesis.onvoiceschanged=()=>{if(!done){done=true;clearTimeout(timer);resolve(speechSynthesis.getVoices());}};
+ });
+ const ko=voices.find(v=>/^ko([-_]|$)/i.test(v.lang))||null;
+ rec.start(250);
+ try{
+  for(const line of text){
+   await new Promise((resolve,reject)=>{
+    const u=new SpeechSynthesisUtterance(line);
+    u.lang="ko-KR";u.rate=1.0;u.pitch=1;u.volume=1;if(ko)u.voice=ko;
+    u.onend=resolve;u.onerror=()=>reject(new Error("한국어 음성 재생에 실패했습니다."));
+    speechSynthesis.speak(u);
+   });
+   await new Promise(resolve=>setTimeout(resolve,180));
+  }
+  await new Promise(resolve=>setTimeout(resolve,350));
+  speechSynthesis.cancel();
+  rec.stop();
+  const blob=await finished;
+  if(blob.size<1500)throw new Error("녹음된 음성이 너무 짧습니다. 휴대폰 스피커 음량을 높이고 다시 시도해 주세요.");
+  narrationFile=blob;
+  $("videoStatus").textContent="한국어 음성 녹음 완료 · 영상에 음성을 포함합니다.";
+  return blob;
+ }catch(err){
+  speechSynthesis.cancel();if(rec.state!=="inactive")rec.stop();await finished.catch(()=>{});
+  throw err;
+ }finally{stream.getTracks().forEach(t=>t.stop());}
+}
 async function findLicensedCommonsVideos(topic){
  const q="filetype:video "+englishTopicQuery(topic);
  const params=new URLSearchParams({action:"query",generator:"search",gsrsearch:q,gsrnamespace:"6",gsrlimit:"40",prop:"imageinfo",iiprop:"url|mime|size|duration|extmetadata",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|ObjectName|Credit",format:"json",origin:"*"});
@@ -677,6 +717,8 @@ $("autoCreateVideo").onclick=async()=>{
   if(!scenes.length)throw new Error("대본을 만들지 못했습니다.");
   $("autoSourceStatus").textContent="공개 라이선스 해외 영상을 검색하고 있습니다.";
   sourceAttribution="";sourceVideoUrl="";
+  $("autoSourceStatus").textContent="한국어 음성을 만들고 있습니다. 마이크 권한을 허용하고 휴대폰 스피커 음량을 높여 주세요.";
+  try{await captureBrowserNarration(scenes);$("autoSourceStatus").textContent="한국어 음성 생성 완료 · 해외 공개 영상 검색 중…";}catch(voiceErr){narrationFile=null;$("autoSourceStatus").textContent="음성 생성 실패: "+voiceErr.message+" · 무음 영상으로 계속 진행합니다."}
   try{const count=await prepareLicensedFootage(scenes[0].head);$("autoSourceStatus").textContent=count+"개의 공개 라이선스 영상 확보 · 장면별로 나눠 삽입합니다.";}catch(sourceErr){sourceVideos=[];productVideoElement=null;$("autoSourceStatus").textContent="해외 영상 사용 불가: "+sourceErr.message+" · 자체 그래픽으로 제작합니다.";}
   $("videoStatus").textContent="영상과 한국어 자막을 합성합니다.";
   $("downloadVideo").disabled=true;
@@ -698,7 +740,7 @@ $("autoCreateVideo").onclick=async()=>{
   }).join("\n")+(sourceAttribution?"\n\n[영상 출처 및 라이선스]\n"+sourceAttribution+"\n"+sourceVideoUrl:"");
   download("shorts-captions.srt",new Blob([srt],{type:"text/plain;charset=utf-8"}));
   $("downloadVideo").click();
-  $("videoStatus").textContent="완료! 영상(WebM)과 한국어 자막(SRT)을 저장했습니다. "+(sourceVideos.length?sourceVideos.length+"개 공개 라이선스 영상 사용.":"자체 그래픽 사용.")+" 음성은 자동 합성되지 않아 녹음이 필요합니다.";
+  $("videoStatus").textContent="완료! 영상(WebM)과 한국어 자막(SRT)을 저장했습니다. "+(sourceVideos.length?sourceVideos.length+"개 공개 라이선스 영상 사용.":"자체 그래픽 사용.")+(narrationFile?" 한국어 음성 포함.":" 음성 미포함.");
  }catch(err){$("videoStatus").textContent="자동 제작 중단: "+err.message;}
  finally{btn.disabled=false;}
 };
