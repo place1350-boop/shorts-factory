@@ -65,9 +65,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 </section>
 <section class="card">
  <span class="badge">3 · 영상 제작 및 확인</span><h2>30초 9:16 세로 영상 만들기</h2>
- <p class="hint">상품 사진과 장면별 문구로 30초 세로 영상(WebM)을 만듭니다. 녹음한 내레이션 파일을 추가하면 영상에 소리도 함께 넣을 수 있습니다. (MP3/WAV/M4A 등 브라우저가 재생할 수 있는 파일)</p>
+ <p class="hint">상품 관련 영상을 찾아보고, 사용 허가가 있는 판매자 영상이나 직접 촬영한 클립을 선택해 리뷰 쇼츠로 편집합니다. 다른 사람의 영상은 허가 없이 내려받거나 재사용하지 마세요.</p>
+ <div class="actions"><button id="findProductVideo" type="button" class="secondary">상품 영상 검색하기</button></div>
+ <div id="clipSearchStatus" class="hint">상품명을 기준으로 유튜브·웹 동영상 검색을 엽니다. 검색 결과에서 사용 권한을 확인하세요.</div>
+ <label>제품 영상 클립 추가(직접 촬영 또는 사용 허가 영상)</label><input id="productVideoFile" type="file" accept="video/*">
+ <div id="clipStatus" class="hint">선택한 영상 클립이 리뷰 장면의 배경으로 재생됩니다.</div>
  <label>내레이션 음성 파일(선택 · 영상에 포함)</label><input id="voiceFile" type="file" accept="audio/*">
- <p class="hint">음성 파일이 없으면 무음 영상으로 저장됩니다. 한국어 음성 미리 듣기는 기기 음성으로 별도 재생됩니다.</p>
+ <p class="hint">음성 파일이 없으면 무음입니다. 제품 클립이 없으면 등록한 상품 사진과 그래픽으로 영상을 만듭니다.</p>
  <canvas id="preview" width="1080" height="1920"></canvas>
  <div class="actions"><button id="speakScript" class="secondary">한국어 음성 미리 듣기</button><button id="stopSpeech" class="secondary">음성 정지</button></div>
  <div class="actions"><button id="renderVideo" class="green">30초 영상 생성</button><button id="downloadVideo" class="secondary" disabled>영상 저장(WebM)</button></div>
