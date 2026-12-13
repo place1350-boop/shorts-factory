@@ -222,13 +222,6 @@ $("speakScript").onclick=()=>{
 };
 $("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();};
 let productVideoElement=null, productVideoObjectUrl=null;
-$("findProductVideo").onclick=()=>{
- const name=(current?.name||$("name").value||$("query").value||"생활용품").trim();
- const q=encodeURIComponent(name+" 공식 제품 사용 영상");
- const url="https://www.youtube.com/results?search_query="+q;
- $("clipSearchStatus").textContent="유튜브 검색으로 이동합니다. 검색 결과에서 공식 판매자·제조사 영상 또는 재사용 허가 영상을 확인하세요.";
- window.location.href=url;
-};
 $("productVideoFile").onchange=e=>{
  const file=e.target.files?.[0];
  if(!file)return;
