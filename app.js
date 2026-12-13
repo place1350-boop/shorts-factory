@@ -698,12 +698,23 @@ $("autoCreateVideo").onclick=async()=>{
   makeScript();
   const scenes=sceneText.slice();
   if(!scenes.length)throw new Error("대본을 만들지 못했습니다.");
-  $("autoSourceStatus").textContent="공개 라이선스 해외 영상을 검색하고 있습니다.";
-  sourceAttribution="";sourceVideoUrl="";
-  $("autoSourceStatus").textContent="한국어 AI 음성 모델을 준비하고 있습니다. 마이크는 필요하지 않습니다.";
-  try{await captureBrowserNarration(scenes);$("autoSourceStatus").textContent="한국어 음성 생성 완료 · 해외 공개 영상 검색 중…";}catch(voiceErr){narrationFile=null;$("autoSourceStatus").textContent="한국어 AI 음성 생성 실패: "+voiceErr.message+" · 음성이 없는 영상은 자동 저장하지 않습니다.";throw voiceErr;}
-  try{const count=await prepareLicensedFootage(scenes[0].head);$("autoSourceStatus").textContent=count+"개의 공개 라이선스 영상 확보 · 장면별로 나눠 삽입합니다.";}catch(sourceErr){sourceVideos=[];productVideoElement=null;$("autoSourceStatus").textContent="해외 영상 사용 불가: "+sourceErr.message+" · 자체 그래픽으로 제작합니다.";}
-  $("videoStatus").textContent="영상과 한국어 자막을 합성합니다. 모바일 저부하 모드로 제작합니다.";
+  $("autoSourceStatus").textContent="Wikimedia Commons에서 주제에 맞는 공개 라이선스 실사 영상을 먼저 찾습니다.";
+  sourceAttribution="";sourceVideoUrl="";narrationFile=null;
+  try{
+   const count=await prepareLicensedFootage(scenes[0].head);
+   $("autoSourceStatus").textContent=count+"개의 공개 라이선스 실사 영상 확보 · 한국어 음성을 준비합니다.";
+  }catch(sourceErr){
+   sourceVideos=[];productVideoElement=null;
+   throw new Error("사용 가능한 실사 영상이 없어 제작을 중단했습니다. 그래픽으로 대체하지 않았습니다. 다른 주제로 다시 시도해 주세요. ("+sourceErr.message+")");
+  }
+  try{
+   await captureBrowserNarration(scenes);
+  }catch(voiceErr){
+   narrationFile=null;
+   sourceVideos.forEach(x=>x.video.pause());
+   throw new Error("한국어 AI 음성 생성 실패: "+voiceErr.message);
+  }
+  $("videoStatus").textContent="실사 영상·한국어 음성·자막을 합성합니다. 모바일 저부하 모드로 제작합니다.";
   $("downloadVideo").disabled=true;
   $("renderVideo").click();
   await new Promise((resolve,reject)=>{
