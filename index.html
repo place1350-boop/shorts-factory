@@ -63,21 +63,21 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
  <div class="row"><div><label>게시 채널</label><select id="channel"><option value="youtube">한국 유튜브 쇼츠</option><option value="kr_ig">한국 인스타 릴스</option></select></div><div><label>영상 분위기</label><select id="style"><option value="curiosity">호기심 유발형</option><option value="review">실용 리뷰형</option><option value="problem">문제 해결형</option></select></div></div>
  <label>핵심 장점(쉼표로 구분)</label><input id="benefits" placeholder="예: 작고 가벼움, 보관 편리, 간편한 사용">
  <label>추가로 전달할 내용</label><textarea id="extra" placeholder="직접 확인한 특징만 입력하세요. 확인되지 않은 성능이나 효과는 쓰지 않습니다."></textarea>
- <div class="actions"><button id="makeScript">대본 만들기</button></div>
+ <div class="actions"><button id="makeScript">리뷰형 대본 만들기</button><button id="autoPrepare" class="green">대본 만들고 한국어 음성 듣기</button></div>
  <label>생성된 대본</label><pre id="script">상품을 저장한 다음 대본 만들기를 눌러주세요.</pre>
  <div class="actions"><button class="secondary" id="copyScript">대본 복사</button><button class="secondary" id="downloadSrt">자막(SRT) 저장</button></div>
 </section>
 <section class="card">
  <span class="badge">3 · 영상 제작 및 확인</span><h2>30초 9:16 세로 영상 만들기</h2>
- <p class="hint">국내 상품의 한국어 영상 자료만 검색합니다. 사용 허가가 있는 판매자 영상이나 직접 촬영한 클립만 편집에 사용할 수 있습니다. 다른 사람의 영상은 허가 없이 내려받거나 재사용하지 마세요.</p>
+ <p class="hint">영상은 상품 이미지와 자막·장면 전환으로 자동 구성합니다. 실제 구매자 리뷰를 가장하지 않으며, 확인되지 않은 성능·사용 경험은 만들어내지 않습니다.</p>
  <div class="actions"><a id="findProductVideo" class="button secondary" href="https://www.youtube.com/results?search_query=%EC%83%9D%ED%99%9C%EC%9A%A9%ED%92%88%20%EC%A0%9C%ED%92%88%20%EC%82%AC%EC%9A%A9%20%EC%98%81%EC%83%81">유튜브에서 상품 영상 검색하기</a></div>
- <div id="clipSearchStatus" class="hint">선택한 상품명으로 한국어 영상 검색을 엽니다. 검색 결과에서 사용 권한을 확인하세요.</div>
+ <div id="clipSearchStatus" class="hint">선택한 상품 이미지가 있으면 배경으로 사용합니다. 이미지가 없으면 그래픽 배경으로 제작합니다.</div>
  <label>제품 영상 클립 추가(직접 촬영 또는 사용 허가 영상)</label><input id="productVideoFile" type="file" accept="video/*">
  <div id="clipStatus" class="hint">선택한 영상 클립이 리뷰 장면의 배경으로 재생됩니다.</div>
  <label>내레이션 음성 파일(선택 · 영상에 포함)</label><input id="voiceFile" type="file" accept="audio/*">
- <p class="hint">음성 파일이 없으면 무음입니다. 제품 클립이 없으면 등록한 상품 사진과 그래픽으로 영상을 만듭니다.</p>
+ <p class="hint">무료 브라우저 기능만으로 음성 미리 듣기는 가능하지만, 음성을 영상 파일에 자동 합성하는 기능은 지원하지 않습니다. 영상에 음성을 넣으려면 직접 녹음한 음성 파일을 선택해 주세요.</p>
  <canvas id="preview" width="1080" height="1920"></canvas>
- <div class="actions"><button id="speakScript" class="secondary">한국어 음성 미리 듣기</button><button id="stopSpeech" class="secondary">음성 정지</button></div>
+ <div class="actions"><button id="speakScript" class="secondary">한국어 음성 다시 듣기</button><button id="stopSpeech" class="secondary">음성 정지</button></div><div id="voicePreviewStatus" class="hint">브라우저 한국어 음성으로 대본을 미리 들을 수 있습니다. 이 음성은 영상 파일에 자동 삽입되지는 않습니다.</div>
  <div class="actions"><button id="renderVideo" class="green">30초 영상 생성</button><button id="downloadVideo" class="secondary" disabled>영상 저장(WebM)</button></div>
  <div class="actions"><button id="batchRender" class="green">저장된 상품 3개 일괄 제작</button></div>
  <div id="batchStatus" class="hint">저장된 상품 중 앞의 3개를 각각 30초 영상으로 만듭니다. 영상은 상품 사진과 그래픽을 사용하며, 음성 파일을 선택하면 세 영상에 공통으로 들어갑니다.</div>
