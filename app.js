@@ -166,7 +166,16 @@ function drawScene(ctx,scenes,index,progress){
   const s=scenes[index]||scenes[0]; const title=current?.name||$("name").value||"오늘의 발견";
   ctx.clearRect(0,0,W,H);
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#111d34");grad.addColorStop(1,"#07101e");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  if(drawScene.cachedImage && drawScene.cachedImage.complete){
+  if(productVideoElement && productVideoElement.readyState>=2 && !productVideoElement.paused){
+    ctx.save();
+    ctx.globalAlpha=.88;
+    drawImageCover(ctx,productVideoElement,0,0,W,H,1.04+progress*.05);
+    ctx.restore();
+    const shade=ctx.createLinearGradient(0,0,0,H);
+    shade.addColorStop(0,"rgba(4,10,20,.12)");
+    shade.addColorStop(1,"rgba(4,10,20,.82)");
+    ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+  }else if(drawScene.cachedImage && drawScene.cachedImage.complete){
     ctx.save();
     ctx.globalAlpha=.76;
     const zoom=1.02+progress*.10;
@@ -212,6 +221,32 @@ $("speakScript").onclick=()=>{
   scenes.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang=jp?"ja-JP":"ko-KR";u.rate=1.02;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),i*5000);});
 };
 $("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();};
+let productVideoElement=null, productVideoObjectUrl=null;
+$("findProductVideo").onclick=()=>{
+ const name=(current?.name||$("name").value||$("query").value||"생활용품").trim();
+ const q=encodeURIComponent(name+" 공식 제품 사용 영상");
+ window.open("https://www.youtube.com/results?search_query="+q,"_blank","noopener");
+ window.open("https://www.google.com/search?tbm=vid&q="+q,"_blank","noopener");
+ $("clipSearchStatus").textContent="검색 결과가 열렸습니다. 공식 판매자·제조사 제공 영상 또는 재사용 허가가 확인된 영상만 사용하세요.";
+};
+$("productVideoFile").onchange=e=>{
+ const file=e.target.files?.[0];
+ if(!file)return;
+ if(productVideoObjectUrl)URL.revokeObjectURL(productVideoObjectUrl);
+ productVideoObjectUrl=URL.createObjectURL(file);
+ productVideoElement=document.createElement("video");
+ productVideoElement.src=productVideoObjectUrl;
+ productVideoElement.muted=true;
+ productVideoElement.loop=true;
+ productVideoElement.playsInline=true;
+ productVideoElement.preload="auto";
+ productVideoElement.onloadeddata=()=>{
+   $("clipStatus").textContent="영상 준비 완료: "+file.name+" · "+Math.round((file.size/1024/1024)*10)/10+"MB";
+   productVideoElement.play().then(()=>productVideoElement.pause()).catch(()=>{});
+   drawCanvas(sceneText.length?sceneText:buildScenes());
+ };
+ productVideoElement.onerror=()=>{$("clipStatus").textContent="이 영상 파일을 읽을 수 없습니다. MP4(H.264) 파일을 사용해 주세요.";productVideoElement=null;};
+};
 $("voiceFile").onchange=e=>{
   narrationFile=e.target.files && e.target.files[0] ? e.target.files[0] : null;
   $("videoStatus").textContent=narrationFile ? `내레이션 파일 선택됨: ${narrationFile.name}` : "내레이션 파일이 선택되지 않았습니다.";
@@ -243,6 +278,9 @@ $("renderVideo").onclick=async()=>{
       try{ wakeLock=await navigator.wakeLock.request("screen"); }catch(e){}
     }
     const canvasStream=c.captureStream(FPS);
+    if(productVideoElement){
+      try{productVideoElement.currentTime=0;await productVideoElement.play();}catch(e){}
+    }
     let mixedStream=canvasStream;
     let audioContext=null, audioSource=null, audioDestination=null;
     if(narrationFile){
@@ -274,6 +312,7 @@ $("renderVideo").onclick=async()=>{
       $("downloadVideo").disabled=!videoBlob.size;
       $("videoStatus").textContent=`완료: 약 30초 · 1080×1920 · ${narrationFile?"내레이션 포함":"무음"} · ${Math.round(videoBlob.size/1024/1024*10)/10}MB · WebM`;
       mixedStream.getTracks().forEach(t=>t.stop());
+      if(productVideoElement)productVideoElement.pause();
       if(audioContext){try{await audioContext.close();}catch(e){}}
       if(wakeLock){try{await wakeLock.release();}catch(e){} wakeLock=null;}
       $("renderVideo").disabled=false;
