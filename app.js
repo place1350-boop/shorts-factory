@@ -47,26 +47,53 @@ const candidateSets = {
  ]
 };
 function renderCandidates(){
- const box=$("candidateList"); if(!box)return;
- const category=$("candidateCategory").value;
- const items=candidateSets[category]||candidateSets["생활용품"];
- box.innerHTML=items.map((p,i)=>`<div class="candidate"><strong>${esc(p.name)}</strong><small>표시 가격: ${p.price.toLocaleString()}원 · 평점: ${esc(p.rating)} · 리뷰: ${esc(p.reviews)}<br>출처: ${esc(p.source)}<br>상품 이미지: 출처 페이지에서 확인 필요 (자동 복사 안 됨)</small><div class="actions"><button class="secondary" data-cand-search="${i}">상품 검색</button><button data-cand-save="${i}">후보 저장</button></div></div>`).join("");
- box.querySelectorAll("[data-cand-search]").forEach(b=>b.onclick=()=>{
-  const p=items[+b.dataset.candSearch];
-  window.open("https://www.coupang.com/np/search?q="+encodeURIComponent(p.search),"_blank","noopener");
- });
- box.querySelectorAll("[data-cand-save]").forEach(b=>b.onclick=()=>{
-  const p=items[+b.dataset.candSave];
-  const item={name:p.name,price:String(p.price),rating:p.rating==="정보 미확인"?"":p.rating,url:p.url,image:"",source:p.source,reviews:p.reviews};
-  saved.unshift(item); current=item; persist();
-  $("name").value=item.name; $("price").value=item.price; $("rating").value=item.rating; $("url").value=item.url;
-  $("candidateStatus").textContent="후보를 저장했어요. 상품 페이지에서 최신 가격·평점·이미지를 확인한 뒤 수정해 주세요.";
- });
- $("candidateStatus").textContent="공개 검색 결과 기반 후보 3개입니다. 표시 가격·평점은 수집 시점의 참고값이며 쿠팡 판매가가 아닙니다.";
+ const box=$("candidateList"), status=$("candidateStatus"), categoryEl=$("candidateCategory");
+ if(!box || !status || !categoryEl){
+   if(status) status.textContent="오류: 후보 표시 영역을 찾지 못했습니다. 페이지를 새로고침해 주세요.";
+   return;
+ }
+ try{
+   const category=categoryEl.value || "생활용품";
+   const items=candidateSets[category] || candidateSets["생활용품"];
+   if(!Array.isArray(items) || items.length===0) throw new Error("이 분야의 후보가 준비되지 않았습니다.");
+   box.innerHTML = items.map((p,i)=>`
+    <article class="candidate">
+      <strong>${esc(p.name)}</strong>
+      <small>참고 가격: ${Number(p.price).toLocaleString("ko-KR")}원 · 평점: ${esc(p.rating)} · 리뷰: ${esc(p.reviews)}<br>
+      출처: ${esc(p.source)}<br>이미지: 판매 페이지에서 직접 확인 필요</small>
+      <div class="actions">
+       <button type="button" class="secondary" data-cand-search="${i}">쿠팡에서 검색</button>
+       <button type="button" data-cand-save="${i}">후보 저장</button>
+      </div>
+    </article>`).join("");
+   box.querySelectorAll("[data-cand-search]").forEach(b=>b.addEventListener("click",()=>{
+     const p=items[Number(b.dataset.candSearch)];
+     window.open("https://www.coupang.com/np/search?q="+encodeURIComponent(p.search),"_blank","noopener");
+   }));
+   box.querySelectorAll("[data-cand-save]").forEach(b=>b.addEventListener("click",()=>{
+     const p=items[Number(b.dataset.candSave)];
+     const item={name:p.name,price:String(p.price),rating:p.rating==="정보 미확인"?"":p.rating,url:p.url,image:"",source:p.source,reviews:p.reviews};
+     saved.unshift(item); current=item; persist();
+     $("name").value=item.name; $("price").value=item.price; $("rating").value=item.rating; $("url").value="";
+     status.textContent="저장 완료: "+item.name+" · 판매 페이지에서 최신 가격·평점·이미지를 확인해 주세요.";
+   }));
+   status.textContent="후보 "+items.length+"개를 표시했어요. 참고 정보이며 쿠팡 판매 정보와 다를 수 있습니다.";
+   box.scrollIntoView({behavior:"smooth",block:"nearest"});
+ }catch(err){
+   box.innerHTML='<p class="hint">후보를 표시하지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.</p>';
+   status.textContent="후보 표시 오류: "+(err.message || "알 수 없는 오류");
+ }
 }
-$("collectCandidates").onclick=renderCandidates;
-$("candidateCategory").onchange=renderCandidates;
-
+window.renderCandidates = renderCandidates;
+const candidateButton=$("collectCandidates");
+if(candidateButton){
+ candidateButton.addEventListener("click", renderCandidates);
+ candidateButton.disabled=false;
+}
+$("candidateCategory").addEventListener("change",()=>{
+ const box=$("candidateList");
+ if(box && box.innerHTML.trim()) renderCandidates();
+});
 $("searchBtn").onclick=()=>{ const q=$("query").value.trim(); if(!q)return alert("검색어를 입력해 주세요."); window.open("https://www.coupang.com/np/search?q="+encodeURIComponent(q),"_blank","noopener"); };
 $("webSearchBtn").onclick=()=>{ const q=$("query").value.trim(); if(!q)return alert("검색어를 입력해 주세요."); window.open("https://www.google.com/search?q="+encodeURIComponent(q+" 상품 리뷰"),"_blank","noopener"); };
 $("photo").onchange=e=>{

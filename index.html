@@ -42,7 +42,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
   <option value="욕실용품">욕실용품</option>
   <option value="수납 정리">수납 정리</option>
  </select>
- <div class="actions"><button id="collectCandidates" class="green">오늘의 후보 3개 불러오기</button></div>
+ <div class="actions"><button id="collectCandidates" class="green" type="button" onclick="window.renderCandidates && window.renderCandidates()">오늘의 후보 3개 불러오기</button></div>
  <div id="candidateStatus" class="hint">공개 검색 결과를 바탕으로 후보를 제안합니다. 가격·평점은 수집 시점과 판매처에 따라 달라질 수 있습니다.</div>
  <div id="candidateList"></div>
  <label>상품 검색어</label><input id="query" placeholder="예: 무선 미니 청소기">
