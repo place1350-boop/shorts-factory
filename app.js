@@ -121,14 +121,14 @@ function buildScenes(){
   const benefits=$("benefits").value.split(",").map(x=>x.trim()).filter(Boolean);
   const extra=$("extra").value.trim();
   const style=$("style").value;
-  const hook=style==="problem"?"매일 반복되는 작은 불편, 겪고 계신가요?":style==="review"?"생활을 조금 편하게 해줄 아이템을 소개합니다.":"이런 아이템, 알고 계셨나요?";
+  const hook=style==="problem"?"매일 반복되는 작은 불편, 겪고 계신가요?":style==="review"?"구매 전에 살펴볼 만한 생활 아이템, 핵심만 정리했습니다.":"이런 아이템, 알고 계셨나요?";
   return [
     {head:"오늘의 생활 아이템",body:hook,voice:hook},
     {head:name,body:"오늘 살펴볼 제품은 바로 이 상품입니다.",voice:"오늘 살펴볼 제품은 바로 "+name+"입니다."},
-    {head:"눈여겨볼 특징",body:benefits.join(" · ")||"상품 상세 설명에서 주요 특징을 확인해 보세요.",voice:benefits.length?"눈여겨볼 특징은 "+benefits.join(", ")+"입니다.":"상품 상세 설명에서 주요 특징을 확인해 보세요."},
-    {head:"사용 전 확인할 점",body:extra||"크기와 사용 방법, 구성품을 구매 전에 확인하세요.",voice:extra||"크기와 사용 방법, 구성품을 구매 전에 확인하는 것이 좋습니다."},
+    {head:"핵심 체크 포인트",body:benefits.join(" · ")||"제품의 크기와 재질, 작동 방식은 판매 페이지에서 확인하세요.",voice:benefits.length?"입력한 핵심 특징은 "+benefits.join(", ")+"입니다.":"제품의 크기와 재질, 작동 방식은 판매 페이지에서 확인하는 것이 좋겠습니다."},
+    {head:"구매 전 체크",body:extra||"실제 크기와 재질, 구성품, 배송 조건을 확인하세요.",voice:extra||"구매 전에는 실제 크기와 재질, 구성품, 배송 조건을 확인해 주세요."},
     {head:price?"등록 당시 가격":"가격·재고 확인",body:price?Number(price).toLocaleString()+"원":"판매 페이지에서 최신 정보 확인",voice:price?"등록 당시 입력한 가격은 "+Number(price).toLocaleString()+"원입니다. 실제 판매 가격은 달라질 수 있습니다.":"가격과 재고는 판매 페이지에서 확인해 주세요."},
-    {head:"구매 전 마지막 체크",body:"후기와 상세 정보를 확인해 보세요.",voice:"관심이 있다면 구매 전에 최신 후기와 상세 정보를 확인해 보세요. 가격과 구성은 변경될 수 있습니다."}
+    {head:"마무리",body:"실제 구매자 후기와 최신 상품 정보를 확인하세요.",voice:"정리하면, 상품 상세 정보와 실제 구매자 후기를 확인한 뒤 본인에게 필요한 제품인지 판단해 보세요. 이 영상은 확인된 정보 중심의 상품 소개이며 직접 사용 후기는 아닙니다."}
   ];
 }
 function makeScript(){
@@ -194,6 +194,11 @@ function drawScene(ctx,scenes,index,progress){
   ctx.fillStyle="#75d6ae";rounded(ctx,68,1580,944,118,28);
   ctx.fillStyle="#071a16";ctx.font="bold 38px system-ui";ctx.fillText("상세 정보와 최신 가격 확인하기",105,1652);
   ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="28px system-ui";ctx.fillText(`${index+1} / ${scenes.length}  ·  ${title}`,68,1810);
+  ctx.save();
+  const fade=Math.min(1,progress/.16,(1-progress)/.12);
+  ctx.fillStyle=`rgba(5,10,18,${Math.max(0,1-fade)*.72})`;
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
   ctx.fillStyle="rgba(255,255,255,.24)";rounded(ctx,68,1850,944,12,6);
   ctx.fillStyle="#75d6ae";rounded(ctx,68,1850,944*((index+progress)/scenes.length),12,6);
 }
@@ -212,12 +217,23 @@ $("downloadSrt").onclick=()=>{
   }).join("\n");
   download("shorts-captions.srt",new Blob([s],{type:"text/plain;charset=utf-8"}));
 };
-$("speakScript").onclick=()=>{
-  if(!("speechSynthesis" in window))return alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");
-  speechSynthesis.cancel();const scenes=sceneText.length?sceneText:buildScenes();
-  scenes.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang="ko-KR";u.rate=1.02;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),i*5000);});
-};
-$("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();};
+function speakAllScenes(){
+  if(!("speechSynthesis" in window)){ alert("이 브라우저는 한국어 음성 읽기를 지원하지 않습니다."); return; }
+  speechSynthesis.cancel();
+  const scenes=sceneText.length?sceneText:buildScenes();
+  const fullText=scenes.map(s=>s.voice).join(" ");
+  const utterance=new SpeechSynthesisUtterance(fullText);
+  utterance.lang="ko-KR"; utterance.rate=1.02; utterance.pitch=1;
+  const voices=speechSynthesis.getVoices();
+  const koreanVoice=voices.find(v=>v.lang && v.lang.toLowerCase().startsWith("ko"));
+  if(koreanVoice) utterance.voice=koreanVoice;
+  speechSynthesis.speak(utterance);
+  $("voicePreviewStatus").textContent="한국어 음성 미리 듣기 재생 중입니다. 브라우저 음성은 다운로드 영상에 자동 포함되지 않습니다.";
+}
+$("speakScript").onclick=speakAllScenes;
+$("autoPrepare").onclick=()=>{ makeScript(); speakAllScenes(); };
+
+$("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("voicePreviewStatus").textContent="음성을 정지했습니다.";};
 let productVideoElement=null, productVideoObjectUrl=null;
 $("productVideoFile").onchange=e=>{
  const file=e.target.files?.[0];
