@@ -226,6 +226,29 @@ $("newKnowledge").onclick=()=>{if(contentMode!=="knowledge")return; makeScript()
 $("newMystery").onclick=()=>{if(contentMode!=="mystery")return; makeScript();};
 $("channel").onchange=()=>{ if(current)makeScript(); };
 $("copyScript").onclick=async()=>{ try{ await navigator.clipboard.writeText($("script").textContent); alert("대본을 복사했어요."); }catch{ alert("복사 권한이 없어요. 대본을 길게 눌러 복사해 주세요."); } };
+
+/* Originality checklist and lightweight performance log (stored on this device). */
+let shortsLog=[];
+try{shortsLog=JSON.parse(localStorage.getItem("sf_shorts_log")||"[]");}catch{shortsLog=[];}
+function renderShortsLog(){
+ const box=$("shortsLog");if(!box)return;
+ if(!shortsLog.length){box.innerHTML='<p class="hint">아직 기록이 없습니다. 게시한 뒤 실제 조회수와 반응을 기록해 보세요.</p>';return;}
+ box.innerHTML=shortsLog.slice().reverse().map((x,i)=>'<div class="product"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date)+' · 조회수 '+Number(x.views||0).toLocaleString()+' · 좋아요 '+Number(x.likes||0).toLocaleString()+' · 구독자 변화 '+Number(x.subs||0).toLocaleString()+'</small><div class="actions"><button class="secondary" data-logdel="'+(shortsLog.length-1-i)+'">기록 삭제</button></div></div>').join("");
+ box.querySelectorAll("[data-logdel]").forEach(b=>b.onclick=()=>{shortsLog.splice(+b.dataset.logdel,1);localStorage.setItem("sf_shorts_log",JSON.stringify(shortsLog));renderShortsLog();});
+}
+$("saveShortsLog")?.addEventListener("click",()=>{
+ const title=$("logTitle").value.trim();if(!title){alert("영상 제목을 입력해 주세요.");return;}
+ shortsLog.push({title,date:new Date().toLocaleDateString("ko-KR"),views:Number($("logViews").value||0),likes:Number($("logLikes").value||0),subs:Number($("logSubs").value||0)});
+ localStorage.setItem("sf_shorts_log",JSON.stringify(shortsLog));
+ ["logTitle","logViews","logLikes","logSubs"].forEach(id=>$(id).value="");renderShortsLog();
+});
+$("copyPublishChecklist")?.addEventListener("click",async()=>{
+ const checks=[...document.querySelectorAll(".publish-check:checked")].map(x=>"✓ "+x.value);
+ const report="쇼츠 게시 전 점검\n"+checks.join("\n")+"\n\n출처와 이용 권한을 확인하고 독창적인 해설·구성을 더했는지 확인하세요.";
+ try{await navigator.clipboard.writeText(report);alert("점검 결과를 복사했어요.");}catch{alert(report);}
+});
+renderShortsLog();
+
 function fitLines(ctx,text,maxWidth,maxLines=4){
   const words=String(text||"").split(/\s+/); const lines=[]; let line="";
   for(const word of words){
