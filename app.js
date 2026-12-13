@@ -572,10 +572,18 @@ async function getLocalKoreanTts(){
   localTtsRuntimePromise=(async()=>{
    const status=$("autoSourceStatus");
    status.textContent="한국어 음성 엔진을 준비합니다. 최초 1회 약 100MB 안팎의 모델을 내려받을 수 있습니다.";
-   const [ort,helper]=await Promise.all([
-    import("https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/+esm"),
-    import("https://cdn.jsdelivr.net/gh/cskwork/supertonic-tts@main/app/helper.js")
-   ]);
+   if(!window.ort){
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement("script");
+     script.src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js";
+     script.onload=resolve;script.onerror=()=>reject(new Error("음성 실행 엔진을 불러오지 못했습니다."));
+     document.head.appendChild(script);
+    });
+   }
+   const ort=window.ort;
+   ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/";
+   ort.env.wasm.numThreads=1;
+   const helper=await import("https://cdn.jsdelivr.net/gh/cskwork/supertonic-tts@main/app/helper.js");
    helper.configureOrt(ort);
    const base="https://huggingface.co/132262b/supertonic-3-onnx-web/resolve/main";
    const onnx=base+"/onnx";
