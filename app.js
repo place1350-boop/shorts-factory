@@ -454,51 +454,7 @@ $("autoPrepare").onclick=()=>{ makeScript(); speakAllScenes(); };
 
 $("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("voicePreviewStatus").textContent="음성을 정지했습니다.";};
 let productVideoElement=null, productVideoObjectUrl=null;
-$("productVideoFile").onchange=e=>{
- const file=e.target.files?.[0];
- if(!file)return;
- if(productVideoObjectUrl)URL.revokeObjectURL(productVideoObjectUrl);
- productVideoObjectUrl=URL.createObjectURL(file);
- productVideoElement=document.createElement("video");
- productVideoElement.src=productVideoObjectUrl;
- productVideoElement.muted=true;
- productVideoElement.loop=true;
- productVideoElement.playsInline=true;
- productVideoElement.preload="auto";
- productVideoElement.onloadeddata=()=>{
-   $("clipStatus").textContent="영상 준비 완료: "+file.name+" · "+Math.round((file.size/1024/1024)*10)/10+"MB";
-   productVideoElement.play().then(()=>productVideoElement.pause()).catch(()=>{});
-   drawCanvas(sceneText.length?sceneText:buildScenes());
- };
- productVideoElement.onerror=()=>{$("clipStatus").textContent="이 영상 파일을 읽을 수 없습니다. MP4(H.264) 파일을 사용해 주세요.";productVideoElement=null;};
-};
-let micStream=null, micRecorder=null, micChunks=[];
-$("startVoiceRecord").onclick=async()=>{
- try{
-  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)throw new Error("이 브라우저에서 마이크 녹음을 지원하지 않습니다.");
-  micStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  micChunks=[];
-  micRecorder=new MediaRecorder(micStream);
-  micRecorder.ondataavailable=e=>{if(e.data&&e.data.size)micChunks.push(e.data);};
-  micRecorder.onstop=()=>{
-   narrationFile=new Blob(micChunks,{type:micRecorder.mimeType||"audio/webm"});
-   $("voiceRecordStatus").textContent="녹음 완료 · 영상 생성 시 음성이 함께 들어갑니다.";
-   $("videoStatus").textContent="직접 녹음한 내레이션이 영상에 포함됩니다.";
-   micStream.getTracks().forEach(t=>t.stop());micStream=null;
-  };
-  micRecorder.start();
-  $("startVoiceRecord").disabled=true;$("stopVoiceRecord").disabled=false;
-  $("voiceRecordStatus").textContent="녹음 중… 대본을 읽어 주세요.";
- }catch(err){$("voiceRecordStatus").textContent="마이크를 시작하지 못했습니다: "+err.message;}
-};
-$("stopVoiceRecord").onclick=()=>{
- if(micRecorder&&micRecorder.state!=="inactive"){micRecorder.stop();}
- $("startVoiceRecord").disabled=false;$("stopVoiceRecord").disabled=true;
-};
-$("voiceFile").onchange=e=>{
-  narrationFile=e.target.files && e.target.files[0] ? e.target.files[0] : null;
-  $("videoStatus").textContent=narrationFile ? `내레이션 파일 선택됨: ${narrationFile.name}` : "내레이션 파일이 선택되지 않았습니다.";
-};
+// Manual clip upload and microphone controls were removed from the one-click workflow.
 async function preloadProductImage(){
   drawScene.cachedImage=null;
   if(!imageData) return null;
