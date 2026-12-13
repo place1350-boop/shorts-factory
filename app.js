@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 let saved = [], current = null, imageData = null, videoBlob = null, renderTimer = null, narrationFile = null, wakeLock = null, batchRendering = false;
 try { saved = JSON.parse(localStorage.getItem("sf_products") || "[]"); } catch { saved = []; }
-const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 5;
+const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 2.5;
 const sceneText = [];
 
 let contentMode="product";
@@ -158,6 +158,12 @@ function updateKoreanVideoSearch(){
  link.textContent="한국어 상품 영상 검색: "+(productName.length>18?productName.slice(0,18)+"…":productName);
 }
 
+function expandDocumentaryShots(scenes){
+ if(contentMode==="product")return scenes;
+ const shots=[];
+ scenes.forEach(s=>{shots.push({...s,shotIndex:0});shots.push({...s,voice:"",shotIndex:1,cutaway:true});});
+ return shots;
+}
 function buildScenes(){
   if(contentMode==="mystery"){
     const fact=chooseMysteryFact();
@@ -387,18 +393,19 @@ function drawScene(ctx,scenes,index,progress){
     shade.addColorStop(1,"rgba(4,10,20,.88)");
     ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
   }
-  ctx.fillStyle="rgba(4,12,24,.62)";rounded(ctx,48,58,984,92,22);
-  ctx.fillStyle="#8fd6ff";ctx.font="bold 34px system-ui";ctx.fillText(contentMode==="mystery"?"미스터리 다큐멘터리":contentMode==="knowledge"?"과학·지식 다큐멘터리":"생활 아이템",78,118);
-  ctx.fillStyle="#fff";ctx.font="900 82px system-ui";
-  const headline=fitLines(ctx,s.head,900,2);let y=770-(headline.length-1)*54;
-  headline.forEach(line=>{ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=22;ctx.fillStyle="#fff";ctx.fillText(line,66,y);ctx.shadowBlur=0;y+=108;});
-  ctx.fillStyle="rgba(5,14,27,.78)";rounded(ctx,52,1110,976,360,28);
-  ctx.fillStyle="#79d8ff";ctx.fillRect(78,1142,10,280);
-  ctx.fillStyle="#f2f7ff";ctx.font="bold 48px system-ui";
-  const body=fitLines(ctx,s.body,850,4);y=1205;
-  body.forEach(line=>{ctx.fillText(line,112,y);y+=70;});
-  ctx.fillStyle="#75d6ae";rounded(ctx,68,1580,944,118,28);
-  ctx.fillStyle="#071a16";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="mystery"?"다음 미스터리에서 만나요":contentMode==="knowledge"?"새로운 사실, 다음 영상에서":"상세 정보와 최신 가격 확인하기",105,1652);
+  if(!s.cutaway){
+   ctx.fillStyle="rgba(4,12,24,.62)";rounded(ctx,48,58,984,92,22);
+   ctx.fillStyle="#8fd6ff";ctx.font="bold 34px system-ui";ctx.fillText(contentMode==="mystery"?"미스터리 다큐멘터리":contentMode==="knowledge"?"과학·지식 다큐멘터리":"생활 아이템",78,118);
+   ctx.fillStyle="#fff";ctx.font="900 82px system-ui";
+   const headline=fitLines(ctx,s.head,900,2);let y=770-(headline.length-1)*54;
+   headline.forEach(line=>{ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=22;ctx.fillStyle="#fff";ctx.fillText(line,66,y);ctx.shadowBlur=0;y+=108;});
+   ctx.fillStyle="rgba(5,14,27,.78)";rounded(ctx,52,1110,976,360,28);
+   ctx.fillStyle="#79d8ff";ctx.fillRect(78,1142,10,280);
+   ctx.fillStyle="#f2f7ff";ctx.font="bold 48px system-ui";
+   const body=fitLines(ctx,s.body,850,4);y=1205;
+   body.forEach(line=>{ctx.fillText(line,112,y);y+=70;});
+  }
+  if(index===scenes.length-1){ctx.fillStyle="rgba(5,14,27,.82)";rounded(ctx,68,1580,944,112,24);ctx.fillStyle="#8fd6ff";ctx.font="bold 42px system-ui";ctx.fillText(contentMode==="mystery"?"당신의 생각은?":contentMode==="knowledge"?"새로운 사실을 기억해 주세요":"구매 전 상세 정보를 확인하세요",104,1650);}
   ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="28px system-ui";ctx.fillText(`${index+1} / ${scenes.length}  ·  ${title}`,68,1810);
   ctx.save();
   const fade=Math.min(1,progress/.16,(1-progress)/.12);
