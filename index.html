@@ -59,10 +59,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
  <div id="products"></div>
 </section>
 <section class="card">
- <span class="badge">2 · 콘텐츠 설정</span><h2>영상 콘셉트</h2>
+ <span class="badge">2 · 콘텐츠 설정</span><h2>수익 모델과 영상 콘셉트</h2>\n <label>콘텐츠 수익 모델</label><select id="contentMode"><option value="product">상품 리뷰형 · 제휴 수익</option><option value="knowledge">조회수 수익형 · 상식·지식</option></select>\n <div id="knowledgeFields" hidden><label>지식 분야</label><select id="knowledgeCategory"><option value="생활상식">생활 속 상식</option><option value="과학">과학 원리</option><option value="인체">인체와 뇌</option><option value="동물">동물의 세계</option><option value="우주">우주와 천문</option></select><p class="hint">분야를 선택하고 대본을 만들면 준비된 지식 소재 중 하나를 골라 30초 쇼츠 대본을 구성합니다. 게시 전에는 출처와 최신 사실을 확인하세요.</p><div class="actions"><button id="newKnowledge" class="secondary" type="button">다른 지식 소재 뽑기</button></div></div>\n <div id="productFields">
  <div class="row"><div><label>게시 채널</label><select id="channel"><option value="youtube">한국 유튜브 쇼츠</option><option value="kr_ig">한국 인스타 릴스</option></select></div><div><label>영상 분위기</label><select id="style"><option value="curiosity">호기심 유발형</option><option value="review">실용 리뷰형</option><option value="problem">문제 해결형</option></select></div></div>
  <label>핵심 장점(쉼표로 구분)</label><input id="benefits" placeholder="예: 작고 가벼움, 보관 편리, 간편한 사용">
- <label>추가로 전달할 내용</label><textarea id="extra" placeholder="직접 확인한 특징만 입력하세요. 확인되지 않은 성능이나 효과는 쓰지 않습니다."></textarea>
+ <label>추가로 전달할 내용</label><textarea id="extra" placeholder="직접 확인한 특징만 입력하세요. 확인되지 않은 성능이나 효과는 쓰지 않습니다."></textarea></div>
  <div class="actions"><button id="makeScript">리뷰형 대본 만들기</button><button id="autoPrepare" class="green">대본 만들고 한국어 음성 듣기</button></div>
  <label>생성된 대본</label><pre id="script">상품을 저장한 다음 대본 만들기를 눌러주세요.</pre>
  <div class="actions"><button class="secondary" id="copyScript">대본 복사</button><button class="secondary" id="downloadSrt">자막(SRT) 저장</button></div>
