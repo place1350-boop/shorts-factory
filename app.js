@@ -243,41 +243,67 @@ function drawImageCover(ctx,img,x,y,w,h,zoom=1){
   ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
 }
 function drawAutoVisual(ctx,scene,index,progress){
- const text=(scene.head+" "+scene.body).toLowerCase();
- let icon="✨";
- if(/문어|해달|수달|벌|동물|물고기/.test(text))icon=/문어/.test(text)?"🐙":/벌/.test(text)?"🐝":/물고기/.test(text)?"🐟":"🦦";
- else if(/바다|파랗게 빛|플랑크톤|물기둥/.test(text))icon="🌊";
- else if(/우주|블랙홀|태양|달|별|빛/.test(text))icon="🪐";
- else if(/돌|스톤헨지|로마|역사|건축/.test(text))icon="🗿";
- else if(/눈|착시|그림|심리/.test(text))icon="👁️";
- else if(/비|구름|하늘|번개|자연/.test(text))icon="🌌";
- else if(/뇌|인체|하품|피부/.test(text))icon="🧠";
- const t=performance.now()/1000;
+ const text=(scene.head+" "+scene.body).toLowerCase(), t=performance.now()/1000;
+ const cx=W*.72, cy=H*.43, pulse=1+Math.sin(t*1.5+index)*.035;
  ctx.save();
- // Soft glowing rings and drifting particles form a topic-matched motion graphic.
- const cx=W*.72, cy=H*.43, pulse=1+Math.sin(t*1.6+index)*.035;
- for(let r=250;r>=110;r-=70){
-  ctx.beginPath();ctx.arc(cx,cy,r*pulse,0,Math.PI*2);
-  ctx.strokeStyle="rgba(126,177,255,"+(0.10+(r/250)*.08)+")";ctx.lineWidth=5;ctx.stroke();
+ // cinematic illustrated backdrop
+ const halo=ctx.createRadialGradient(cx,cy,20,cx,cy,470);
+ halo.addColorStop(0,"rgba(65,135,220,.28)");halo.addColorStop(1,"rgba(15,30,55,0)");
+ ctx.fillStyle=halo;ctx.fillRect(cx-480,cy-480,960,960);
+ for(let n=0;n<22;n++){
+  const ang=t*.16+n*Math.PI*2/22, r=310+(n%3)*55;
+  ctx.beginPath();ctx.arc(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r,4+(n%3)*2,0,Math.PI*2);
+  ctx.fillStyle="rgba(160,210,255,.55)";ctx.fill();
  }
- for(let n=0;n<18;n++){
-  const angle=t*.22+n*Math.PI*2/18+index*.35;
-  const radius=165+(n%4)*32;
-  const x=cx+Math.cos(angle)*radius, y=cy+Math.sin(angle)*radius;
-  ctx.beginPath();ctx.arc(x,y,5+(n%3)*3,0,Math.PI*2);
-  ctx.fillStyle="rgba(147,205,255,"+(0.35+(n%3)*.15)+")";ctx.fill();
+ ctx.translate(cx,cy);ctx.scale(pulse,pulse);
+ const stroke=(w=12)=>{ctx.lineWidth=w;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#9bcaff";ctx.stroke();};
+ const fill=(c="#284e7b")=>{ctx.fillStyle=c;ctx.fill();};
+ if(/문어|해달|수달|벌|동물|물고기/.test(text)){
+  if(/문어/.test(text)){
+   // octopus body and eight curling tentacles
+   for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.sin(t+k)*.12;ctx.beginPath();ctx.moveTo(Math.cos(a)*55,Math.sin(a)*55+70);ctx.bezierCurveTo(Math.cos(a)*150-35,Math.sin(a)*150+110,Math.cos(a)*220+Math.sin(t*1.4+k)*25,Math.sin(a)*210+130,Math.cos(a)*250+Math.sin(t+k)*20,Math.sin(a)*230+100);stroke(20);}
+   ctx.beginPath();ctx.ellipse(0,15,115,145,0,0,Math.PI*2);fill("#b65b83");stroke(12);
+   ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-42,35,23,0,Math.PI*2);ctx.arc(42,35,23,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#15243a";ctx.beginPath();ctx.arc(-37,35,10,0,Math.PI*2);ctx.arc(47,35,10,0,Math.PI*2);ctx.fill();
+  }else if(/벌/.test(text)){
+   ctx.beginPath();ctx.ellipse(-45,-45,55,85,-.6,0,Math.PI*2);fill("rgba(170,220,255,.55)");stroke(8);
+   ctx.beginPath();ctx.ellipse(45,-45,55,85,.6,0,Math.PI*2);fill("rgba(170,220,255,.55)");stroke(8);
+   ctx.beginPath();ctx.ellipse(0,30,75,110,0,0,Math.PI*2);fill("#e8b94f");stroke(12);
+   for(let y=-30;y<100;y+=48){ctx.beginPath();ctx.moveTo(-55,y);ctx.lineTo(55,y);stroke(18);}
+   ctx.beginPath();ctx.arc(-25,-100,12,0,Math.PI*2);ctx.arc(25,-100,12,0,Math.PI*2);fill("#fff");
+  }else{
+   ctx.beginPath();ctx.ellipse(0,20,145,95,0,0,Math.PI*2);fill("#b9d5e8");stroke(12);
+   ctx.beginPath();ctx.arc(-50,0,18,0,Math.PI*2);ctx.arc(50,0,18,0,Math.PI*2);fill("#172b46");
+   ctx.beginPath();ctx.arc(0,55,34,0,Math.PI);stroke(8);
+   for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(-100+k*50,115,13,0,Math.PI*2);fill("#d5e8fa");}
+  }
+ }else if(/바다|파랗게 빛|플랑크톤|물기둥/.test(text)){
+  for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(-280,90+k*70);for(let x=-280;x<=280;x+=20)ctx.lineTo(x,90+k*70+Math.sin(x/45+t*2+k)*18);stroke(8);}
+  for(let k=0;k<34;k++){const x=Math.sin(k*8.1+t*.3)*245,y=Math.cos(k*3.7+t*.5)*180;ctx.beginPath();ctx.arc(x,y,4+(k%4)*2,0,Math.PI*2);fill("#82f4ff");}
+ }else if(/우주|블랙홀|태양|달|별|빛/.test(text)){
+  if(/블랙홀/.test(text)){
+   ctx.beginPath();ctx.ellipse(0,0,230,85,-.2,0,Math.PI*2);ctx.strokeStyle="#f4a66b";ctx.lineWidth=30;ctx.stroke();
+   ctx.beginPath();ctx.arc(0,0,100,0,Math.PI*2);fill("#03060c");
+   ctx.beginPath();ctx.arc(-28,-34,155,Math.PI*1.1,Math.PI*1.8);ctx.strokeStyle="#9f8bff";ctx.lineWidth=10;ctx.stroke();
+  }else{
+   const planet=/달/.test(text)?100:145;
+   ctx.beginPath();ctx.arc(0,0,planet,0,Math.PI*2);fill(/태양/.test(text)?"#f4b75d":/달/.test(text)?"#cbd7e8":"#397ec0");stroke(8);
+   if(/토성|행성/.test(text)){ctx.beginPath();ctx.ellipse(0,0,230,60,-.25,0,Math.PI*2);stroke(18);}
+   for(let k=0;k<16;k++){const x=Math.sin(k*7.3)*290,y=Math.cos(k*4.1)*230;ctx.beginPath();ctx.arc(x,y,3+(k%3)*2,0,Math.PI*2);fill("#fff");}
+  }
+ }else if(/돌|스톤헨지|로마|역사|건축/.test(text)){
+  for(let k=0;k<5;k++){const x=-220+k*110,h=170+(k%2)*75;ctx.beginPath();ctx.roundRect(x-35,-h,70,h+220,12);fill("#8999ad");stroke(9);}
+  ctx.beginPath();ctx.roundRect(-260,-230,520,65,12);fill("#aebdce");stroke(8);
+ }else if(/눈|착시|그림|심리/.test(text)){
+  ctx.beginPath();ctx.ellipse(0,0,245,140,0,0,Math.PI*2);fill("#d9e9f7");stroke(14);
+  ctx.beginPath();ctx.arc(0,0,95,0,Math.PI*2);fill("#4a90c9");stroke(10);
+  ctx.beginPath();ctx.arc(0,0,42,0,Math.PI*2);fill("#101a2b");
+  for(let k=0;k<12;k++){ctx.beginPath();ctx.arc(Math.cos(k*Math.PI/6)*120,Math.sin(k*Math.PI/6)*120,7,0,Math.PI*2);fill("#8cc7ff");}
+ }else{
+  // mountain + mysterious moon landscape
+  ctx.beginPath();ctx.arc(135,-165,82,0,Math.PI*2);fill("#d9e9ff");
+  ctx.beginPath();ctx.moveTo(-300,220);ctx.lineTo(-80,-90);ctx.lineTo(20,50);ctx.lineTo(150,-130);ctx.lineTo(300,220);ctx.closePath();fill("#345b83");stroke(10);
  }
- ctx.textAlign="center";ctx.textBaseline="middle";
- ctx.font="220px system-ui, Apple Color Emoji, Noto Color Emoji";
- ctx.shadowColor="rgba(95,160,255,.65)";ctx.shadowBlur=55;
- ctx.fillText(icon,cx,cy+Math.sin(t*1.4)*16);
- ctx.shadowBlur=0;
- // A small moving light streak adds a cinematic transition.
- const streak=((t*110+index*180)%520)-260;
- ctx.translate(cx,cy);ctx.rotate(-.55);
- const g=ctx.createLinearGradient(streak-100,0,streak+100,0);
- g.addColorStop(0,"rgba(120,190,255,0)");g.addColorStop(.5,"rgba(150,210,255,.35)");g.addColorStop(1,"rgba(120,190,255,0)");
- ctx.fillStyle=g;ctx.fillRect(streak-100,-5,200,10);
  ctx.restore();
 }
 function drawScene(ctx,scenes,index,progress){
@@ -373,6 +399,29 @@ $("productVideoFile").onchange=e=>{
    drawCanvas(sceneText.length?sceneText:buildScenes());
  };
  productVideoElement.onerror=()=>{$("clipStatus").textContent="이 영상 파일을 읽을 수 없습니다. MP4(H.264) 파일을 사용해 주세요.";productVideoElement=null;};
+};
+let micStream=null, micRecorder=null, micChunks=[];
+$("startVoiceRecord").onclick=async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)throw new Error("이 브라우저에서 마이크 녹음을 지원하지 않습니다.");
+  micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  micChunks=[];
+  micRecorder=new MediaRecorder(micStream);
+  micRecorder.ondataavailable=e=>{if(e.data&&e.data.size)micChunks.push(e.data);};
+  micRecorder.onstop=()=>{
+   narrationFile=new Blob(micChunks,{type:micRecorder.mimeType||"audio/webm"});
+   $("voiceRecordStatus").textContent="녹음 완료 · 영상 생성 시 음성이 함께 들어갑니다.";
+   $("videoStatus").textContent="직접 녹음한 내레이션이 영상에 포함됩니다.";
+   micStream.getTracks().forEach(t=>t.stop());micStream=null;
+  };
+  micRecorder.start();
+  $("startVoiceRecord").disabled=true;$("stopVoiceRecord").disabled=false;
+  $("voiceRecordStatus").textContent="녹음 중… 대본을 읽어 주세요.";
+ }catch(err){$("voiceRecordStatus").textContent="마이크를 시작하지 못했습니다: "+err.message;}
+};
+$("stopVoiceRecord").onclick=()=>{
+ if(micRecorder&&micRecorder.state!=="inactive"){micRecorder.stop();}
+ $("startVoiceRecord").disabled=false;$("stopVoiceRecord").disabled=true;
 };
 $("voiceFile").onchange=e=>{
   narrationFile=e.target.files && e.target.files[0] ? e.target.files[0] : null;
