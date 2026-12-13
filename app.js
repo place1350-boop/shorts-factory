@@ -281,7 +281,40 @@ function drawAutoVisual(ctx,scene,index,progress){
  ctx.translate(cx,cy);ctx.scale(pulse,pulse);
  const stroke=(w=12)=>{ctx.lineWidth=w;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#9bcaff";ctx.stroke();};
  const fill=(c="#284e7b")=>{ctx.fillStyle=c;ctx.fill();};
- if(/문어|해달|수달|벌|동물|물고기/.test(text)){
+
+ // Subject-specific motion graphics to avoid unrelated placeholder backgrounds.
+ if(/전자레인지|마이크로파|극성 분자|음식.*데워/.test(text)){
+  const glow=ctx.createRadialGradient(0,0,20,0,0,300);glow.addColorStop(0,"rgba(91,194,255,.38)");glow.addColorStop(1,"rgba(20,45,75,0)");ctx.fillStyle=glow;ctx.fillRect(-330,-330,660,660);
+  ctx.fillStyle="#172b42";ctx.strokeStyle="#9ac9ef";ctx.lineWidth=14;ctx.beginPath();ctx.roundRect(-270,-205,540,410,38);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#07111f";ctx.beginPath();ctx.roundRect(-225,-155,450,310,24);ctx.fill();
+  ctx.strokeStyle="rgba(94,207,255,.9)";ctx.lineWidth=7;for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(-10,0,90+k*32,48+k*24,t*.5+k*.3,0,Math.PI*2);ctx.stroke();}
+  ctx.fillStyle="#d7a85d";ctx.beginPath();ctx.ellipse(0,35,112,66,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f4d28b";ctx.beginPath();ctx.ellipse(0,15,80,46,0,0,Math.PI*2);ctx.fill();
+  for(let k=0;k<18;k++){const a=k*2.4+t*2,r=135+(k%4)*18;ctx.fillStyle="rgba(120,220,255,.9)";ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,4+(k%3)*2,0,Math.PI*2);ctx.fill();}
+ }else if(/비 온 뒤|흙냄새|페트리코|지오스민/.test(text)){
+  ctx.fillStyle="#263b4c";ctx.beginPath();ctx.ellipse(0,150,300,95,0,0,Math.PI*2);ctx.fill();
+  for(let k=0;k<14;k++){const x=-240+k*37,fall=((t*170+k*61)%360)-180;ctx.strokeStyle="rgba(135,207,255,.8)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,fall-25);ctx.lineTo(x-8,fall+5);ctx.stroke();}
+  for(let k=0;k<28;k++){const x=Math.sin(k*4+t*.7)*220,y=90-((t*45+k*29)%260);ctx.fillStyle="rgba(120,222,190,.75)";ctx.beginPath();ctx.arc(x,y,4+(k%3)*2,0,Math.PI*2);ctx.fill();}
+ }else if(/비행기|창문|항공기/.test(text)){
+  ctx.fillStyle="#243c58";ctx.beginPath();ctx.roundRect(-185,-250,370,500,175);ctx.fill();ctx.strokeStyle="#b8d9f6";ctx.lineWidth=18;ctx.stroke();
+  const sky=ctx.createLinearGradient(0,-210,0,210);sky.addColorStop(0,"#5e9bc9");sky.addColorStop(1,"#d3e9f5");ctx.fillStyle=sky;ctx.beginPath();ctx.roundRect(-145,-210,290,420,135);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.ellipse(45,-70,85,28,-.15,0,Math.PI*2);ctx.fill();
+ }else if(/피부|손가락|쭈글|하품|뇌|잠|수면/.test(text)){
+  ctx.fillStyle="#c98c79";ctx.beginPath();ctx.roundRect(-230,-120,460,250,80);ctx.fill();ctx.strokeStyle="#f1c3a9";ctx.lineWidth=12;ctx.stroke();
+  ctx.fillStyle="#e8b7a0";for(let k=0;k<8;k++){ctx.beginPath();ctx.arc(-190+k*55,20+Math.sin(t*2+k)*12,17,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle="#8bd7ff";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-190,185);ctx.bezierCurveTo(-80,80,80,280,205,125);ctx.stroke();
+ }else if(/금속|열전도|차갑게|열이동/.test(text)){
+  ctx.fillStyle="#a9c6dc";ctx.beginPath();ctx.roundRect(-200,-170,150,340,24);ctx.fill();ctx.strokeStyle="#e7f4ff";ctx.lineWidth=10;ctx.stroke();
+  ctx.fillStyle="#9b7959";ctx.beginPath();ctx.roundRect(50,-170,150,340,24);ctx.fill();ctx.stroke();
+  for(let k=0;k<9;k++){const y=-145+k*36,x=-20+Math.sin(t*4+k)*20;ctx.strokeStyle="rgba(255,180,104,.9)";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+38,y);ctx.stroke();}
+ }else if(/하늘|파랗|산란|빛의 속도|태양빛/.test(text)){
+  ctx.fillStyle="#f4c36a";ctx.beginPath();ctx.arc(-175,-115,65,0,Math.PI*2);ctx.fill();
+  const sky=ctx.createLinearGradient(-100,-200,180,220);sky.addColorStop(0,"#174e87");sky.addColorStop(1,"#79b9e8");ctx.fillStyle=sky;ctx.beginPath();ctx.arc(45,35,175,0,Math.PI*2);ctx.fill();
+  for(let k=0;k<9;k++){ctx.strokeStyle="rgba(170,225,255,.7)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-90+k*24,-90);ctx.lineTo(30+k*19,120);ctx.stroke();}
+ }else if(/고대 로마|콘크리트|스톤헨지|돌기둥|역사|건축/.test(text)){
+  ctx.fillStyle="#a7b4c4";ctx.strokeStyle="#e1e8ee";ctx.lineWidth=12;
+  for(let k=0;k<5;k++){const x=-230+k*115,h=170+(k%2)*55;ctx.beginPath();ctx.roundRect(x-38,-h,76,h+230,12);ctx.fill();ctx.stroke();}
+  ctx.beginPath();ctx.roundRect(-275,-245,550,72,12);ctx.fill();ctx.stroke();
+ }else if(/문어|해달|수달|벌|동물|물고기/.test(text)){
   if(/문어/.test(text)){
    // octopus body and eight curling tentacles
    for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.sin(t+k)*.12;ctx.beginPath();ctx.moveTo(Math.cos(a)*55,Math.sin(a)*55+70);ctx.bezierCurveTo(Math.cos(a)*150-35,Math.sin(a)*150+110,Math.cos(a)*220+Math.sin(t*1.4+k)*25,Math.sin(a)*210+130,Math.cos(a)*250+Math.sin(t+k)*20,Math.sin(a)*230+100);stroke(20);}
