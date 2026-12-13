@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let saved = [], current = null, imageData = null, videoBlob = null, renderTimer = null, narrationFile = null, wakeLock = null;
+let saved = [], current = null, imageData = null, videoBlob = null, renderTimer = null, narrationFile = null, wakeLock = null, batchRendering = false;
 try { saved = JSON.parse(localStorage.getItem("sf_products") || "[]"); } catch { saved = []; }
 const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 5;
 const sceneText = [];
@@ -163,7 +163,7 @@ function drawScene(ctx,scenes,index,progress){
   const s=scenes[index]||scenes[0]; const title=current?.name||$("name").value||"오늘의 발견";
   ctx.clearRect(0,0,W,H);
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#111d34");grad.addColorStop(1,"#07101e");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  if(productVideoElement && productVideoElement.readyState>=2 && !productVideoElement.paused){
+  if(!batchRendering && productVideoElement && productVideoElement.readyState>=2 && !productVideoElement.paused){
     ctx.save();
     ctx.globalAlpha=.88;
     drawImageCover(ctx,productVideoElement,0,0,W,H,1.04+progress*.05);
@@ -330,5 +330,63 @@ $("renderVideo").onclick=async()=>{
   }
 };
 $("downloadVideo").onclick=()=>{if(videoBlob)download("shorts-factory-30s.webm",videoBlob);};
+
+async function renderSavedProductsBatch(){
+  const items=saved.slice(0,3);
+  if(items.length<3){
+    alert("일괄 제작하려면 상품 후보를 최소 3개 저장해 주세요.");
+    return;
+  }
+  if($("renderVideo").disabled)return;
+  const batchButton=$("batchRender");
+  batchButton.disabled=true;
+  batchRendering=true;
+  if(productVideoElement)productVideoElement.pause();
+  const previous={current,imageData,name:$("name").value,price:$("price").value,rating:$("rating").value,url:$("url").value};
+  const results=[];
+  try{
+    for(let i=0;i<items.length;i++){
+      const p=items[i];
+      current=p;
+      imageData=p.image||null;
+      $("name").value=p.name||"";
+      $("price").value=p.price||"";
+      $("rating").value=p.rating||"";
+      $("url").value=p.url||"";
+      const scenes=buildScenes();
+      sceneText.splice(0,sceneText.length,...scenes);
+      $("script").textContent=scenes.map((s,n)=>"[장면 "+(n+1)+"]\\n"+s.head+"\\n"+s.voice).join("\\n\\n")+"\\n\\n이 게시물에는 제휴 링크가 포함될 수 있습니다.";
+      drawCanvas(scenes);
+      $("batchStatus").textContent=(i+1)+" / 3 제작 중: "+p.name+" · 약 30초가 걸립니다.";
+      $("renderVideo").click();
+      const started=Date.now();
+      while($("renderVideo").disabled || !videoBlob){
+        if(Date.now()-started>60000)throw new Error(p.name+" 영상 제작 시간이 초과됐습니다.");
+        await new Promise(resolve=>setTimeout(resolve,400));
+      }
+      if(!videoBlob || !videoBlob.size)throw new Error(p.name+" 영상 파일을 만들지 못했습니다.");
+      const safeName=(p.name||"상품").replace(/[\\/:*?"<>|]/g,"_").slice(0,40);
+      download("shorts-"+(i+1)+"-"+safeName+".webm",videoBlob);
+      results.push(p.name);
+      await new Promise(resolve=>setTimeout(resolve,900));
+    }
+    $("batchStatus").textContent="완료! 3개 영상 저장을 요청했습니다. 브라우저에서 여러 파일 다운로드를 허용해 주세요.";
+  }catch(err){
+    $("batchStatus").textContent="일괄 제작 중단: "+(err.message||"오류가 발생했습니다.")+" · 완료된 영상 "+results.length+"개";
+  }finally{
+    batchRendering=false;
+    current=previous.current;
+    imageData=previous.imageData;
+    $("name").value=previous.name;
+    $("price").value=previous.price;
+    $("rating").value=previous.rating;
+    $("url").value=previous.url;
+    drawCanvas(sceneText.length?sceneText:buildScenes());
+    updateKoreanVideoSearch();
+    batchButton.disabled=false;
+  }
+}
+$("batchRender").addEventListener("click",renderSavedProductsBatch);
+
 drawProducts();updateKoreanVideoSearch();drawCanvas(buildScenes());
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
