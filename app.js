@@ -470,7 +470,11 @@ async function preloadProductImage(){
 $("renderVideo").onclick=async()=>{
   const scenes=sceneText.length?sceneText:buildScenes();
   if(!scenes.length)return alert("먼저 대본을 만들어 주세요.");
-  const c=$("preview"),ctx=c.getContext("2d");
+  const c=$("preview");
+  const mobileMode=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  const outW=mobileMode?720:1080,outH=mobileMode?1280:1920,outFps=mobileMode?15:24,outBitrate=mobileMode?2200000:5000000;
+  c.width=outW;c.height=outH;
+  const ctx=c.getContext("2d");ctx.setTransform(outW/W,0,0,outH/H,0,0);
   if(!c.captureStream||!window.MediaRecorder)return alert("Chrome 최신 버전에서 다시 시도해 주세요.");
   if(renderTimer)cancelAnimationFrame(renderTimer);
   $("renderVideo").disabled=true;
@@ -481,7 +485,7 @@ $("renderVideo").onclick=async()=>{
     if(navigator.wakeLock && navigator.wakeLock.request){
       try{ wakeLock=await navigator.wakeLock.request("screen"); }catch(e){}
     }
-    const canvasStream=c.captureStream(FPS);
+    const canvasStream=c.captureStream(outFps);
     if(productVideoElement){
       try{productVideoElement.currentTime=0;await productVideoElement.play();}catch(e){}
     }
@@ -505,16 +509,19 @@ $("renderVideo").onclick=async()=>{
     }
     const chunks=[];
     const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-    const rec=new MediaRecorder(mixedStream,mime?{mimeType:mime,videoBitsPerSecond:5000000}: {videoBitsPerSecond:5000000});
+    const rec=new MediaRecorder(mixedStream,mime?{mimeType:mime,videoBitsPerSecond:outBitrate}: {videoBitsPerSecond:5000000});
     rec.ondataavailable=e=>{if(e.data && e.data.size)chunks.push(e.data);};
     rec.onerror=()=>{
-      $("videoStatus").textContent="영상 생성 중 오류가 발생했습니다. Chrome에서 다시 시도해 주세요.";
+      $("videoStatus").textContent="영상 인코딩 오류가 발생했습니다. 낮은 해상도로 다시 시도해 주세요.";
+      try{if(rec.state!=="inactive")rec.stop();}catch(e){}
+      mixedStream.getTracks().forEach(t=>t.stop());
+      if(audioContext)audioContext.close().catch(()=>{});
       $("renderVideo").disabled=false;
     };
     rec.onstop=async()=>{
       videoBlob=new Blob(chunks,{type:rec.mimeType||"video/webm"});
       $("downloadVideo").disabled=!videoBlob.size;
-      $("videoStatus").textContent=`완료: 약 30초 · 1080×1920 · ${narrationFile?"내레이션 포함":"무음"} · ${Math.round(videoBlob.size/1024/1024*10)/10}MB · WebM`;
+      $("videoStatus").textContent=`완료: 약 30초 · ${outW}×${outH} · ${narrationFile?"내레이션 포함":"무음"} · ${Math.round(videoBlob.size/1024/1024*10)/10}MB · WebM`;
       mixedStream.getTracks().forEach(t=>t.stop());
       if(productVideoElement)productVideoElement.pause();sourceVideos.forEach(x=>x.video.pause());
       if(audioContext){try{await audioContext.close();}catch(e){}}
@@ -685,7 +692,7 @@ $("autoCreateVideo").onclick=async()=>{
   $("autoSourceStatus").textContent="한국어 AI 음성 모델을 준비하고 있습니다. 마이크는 필요하지 않습니다.";
   try{await captureBrowserNarration(scenes);$("autoSourceStatus").textContent="한국어 음성 생성 완료 · 해외 공개 영상 검색 중…";}catch(voiceErr){narrationFile=null;$("autoSourceStatus").textContent="한국어 AI 음성 생성 실패: "+voiceErr.message+" · 음성이 없는 영상은 자동 저장하지 않습니다.";throw voiceErr;}
   try{const count=await prepareLicensedFootage(scenes[0].head);$("autoSourceStatus").textContent=count+"개의 공개 라이선스 영상 확보 · 장면별로 나눠 삽입합니다.";}catch(sourceErr){sourceVideos=[];productVideoElement=null;$("autoSourceStatus").textContent="해외 영상 사용 불가: "+sourceErr.message+" · 자체 그래픽으로 제작합니다.";}
-  $("videoStatus").textContent="영상과 한국어 자막을 합성합니다.";
+  $("videoStatus").textContent="영상과 한국어 자막을 합성합니다. 모바일 저부하 모드로 제작합니다.";
   $("downloadVideo").disabled=true;
   $("renderVideo").click();
   await new Promise((resolve,reject)=>{
@@ -693,7 +700,7 @@ $("autoCreateVideo").onclick=async()=>{
    const poll=()=>{
     if(!$("renderVideo").disabled && videoBlob){resolve();return;}
     if(!$("renderVideo").disabled && !videoBlob && Date.now()-started>4000){reject(new Error($("videoStatus").textContent||"영상 생성 실패"));return;}
-    if(Date.now()-started>55000){reject(new Error("영상 생성 시간이 초과됐습니다. 페이지를 유지하고 다시 시도해 주세요."));return;}
+    if(Date.now()-started>120000){reject(new Error("영상 생성 시간이 초과됐습니다. 휴대폰의 다른 앱을 닫고 다시 시도해 주세요."));return;}
     setTimeout(poll,350);
    };
    setTimeout(poll,350);
