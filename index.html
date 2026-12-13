@@ -44,7 +44,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
  </select>
  <div class="actions"><button id="collectCandidates" class="green" type="button" onclick="window.renderCandidates && window.renderCandidates()">오늘의 후보 3개 불러오기</button></div>
  <div id="candidateStatus" class="hint">공개 검색 결과를 바탕으로 후보를 제안합니다. 가격·평점은 수집 시점과 판매처에 따라 달라질 수 있습니다.</div>
- <div id="candidateList"></div>
+ <div id="candidateList">
+  <article class="candidate"><strong>라이프썸 자동 거품 손세정기</strong><small>참고 후보 · 생활용품 · 최신 가격과 판매 여부는 상품 페이지에서 확인</small><div class="actions"><a class="button secondary" href="https://www.coupang.com/np/search?q=%EB%9D%BC%EC%9D%B4%ED%94%84%EC%8D%B8%20%EC%9E%90%EB%8F%99%20%EA%B1%B0%ED%92%88%20%EC%86%90%EC%84%B8%EC%A0%95%EA%B8%B0" target="_blank" rel="noopener">쿠팡에서 확인</a></div></article>
+  <article class="candidate"><strong>OLLY 충전식 스텐 센서 디스펜서</strong><small>참고 후보 · 생활용품 · 최신 가격과 판매 여부는 상품 페이지에서 확인</small><div class="actions"><a class="button secondary" href="https://www.coupang.com/np/search?q=OLLY%20%EC%B6%A9%EC%A0%84%EC%8B%9D%20%EC%8A%A4%ED%85%90%20%EC%84%BC%EC%84%9C%20%EB%94%94%EC%8A%A4%ED%8E%9C%EC%84%9C" target="_blank" rel="noopener">쿠팡에서 확인</a></div></article>
+  <article class="candidate"><strong>기본에 두툼한 물걸레 청소포</strong><small>참고 후보 · 생활용품 · 최신 가격과 판매 여부는 상품 페이지에서 확인</small><div class="actions"><a class="button secondary" href="https://www.coupang.com/np/search?q=%EA%B8%B0%EB%B3%B8%EC%97%90%20%EB%AC%BC%EA%B1%B8%EB%A0%88%20%EC%B2%AD%EC%86%8C%ED%8F%AC" target="_blank" rel="noopener">쿠팡에서 확인</a></div></article>
+</div>
  <label>상품 검색어</label><input id="query" placeholder="예: 무선 미니 청소기">
  <div class="actions"><button id="searchBtn">쿠팡에서 상품 검색</button><button class="secondary" id="webSearchBtn">웹에서 후보 찾기</button></div>
  <label>상품명</label><input id="name" placeholder="상품 이름">
