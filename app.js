@@ -354,13 +354,16 @@ function drawScene(ctx,scenes,index,progress){
     shade.addColorStop(1,"rgba(4,10,20,.88)");
     ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
   }
-  ctx.fillStyle="#a9cbff";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="mystery"?"SHORTS FACTORY  •  호기심과 미스터리":contentMode==="knowledge"?"SHORTS FACTORY  •  상식과 지식":"SHORTS FACTORY  •  생활 아이템",68,120);
-  ctx.fillStyle="#fff";ctx.font="bold 70px system-ui";
-  const headline=fitLines(ctx,s.head,850,3);let y=700-(headline.length-1)*48;
-  headline.forEach(line=>{ctx.fillText(line,68,y);y+=100;});
-  ctx.fillStyle="#dce7f7";ctx.font="46px system-ui";
-  const body=fitLines(ctx,s.body,850,4);y+=70;
-  body.forEach(line=>{ctx.fillText(line,68,y);y+=68;});
+  ctx.fillStyle="rgba(4,12,24,.62)";rounded(ctx,48,58,984,92,22);
+  ctx.fillStyle="#8fd6ff";ctx.font="bold 34px system-ui";ctx.fillText(contentMode==="mystery"?"미스터리 다큐멘터리":contentMode==="knowledge"?"과학·지식 다큐멘터리":"생활 아이템",78,118);
+  ctx.fillStyle="#fff";ctx.font="900 82px system-ui";
+  const headline=fitLines(ctx,s.head,900,2);let y=770-(headline.length-1)*54;
+  headline.forEach(line=>{ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=22;ctx.fillStyle="#fff";ctx.fillText(line,66,y);ctx.shadowBlur=0;y+=108;});
+  ctx.fillStyle="rgba(5,14,27,.78)";rounded(ctx,52,1110,976,360,28);
+  ctx.fillStyle="#79d8ff";ctx.fillRect(78,1142,10,280);
+  ctx.fillStyle="#f2f7ff";ctx.font="bold 48px system-ui";
+  const body=fitLines(ctx,s.body,850,4);y=1205;
+  body.forEach(line=>{ctx.fillText(line,112,y);y+=70;});
   ctx.fillStyle="#75d6ae";rounded(ctx,68,1580,944,118,28);
   ctx.fillStyle="#071a16";ctx.font="bold 38px system-ui";ctx.fillText(contentMode==="mystery"?"다음 미스터리에서 만나요":contentMode==="knowledge"?"새로운 사실, 다음 영상에서":"상세 정보와 최신 가격 확인하기",105,1652);
   ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="28px system-ui";ctx.fillText(`${index+1} / ${scenes.length}  ·  ${title}`,68,1810);
