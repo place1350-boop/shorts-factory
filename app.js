@@ -114,7 +114,8 @@ function updateKoreanVideoSearch(){
  link.href="https://www.youtube.com/results?search_query="+encodeURIComponent(q);
  link.textContent="한국어 상품 영상 검색: "+(productName.length>18?productName.slice(0,18)+"…":productName);
 }
-\nfunction buildScenes(){
+
+function buildScenes(){
   const name=current?.name||$("name").value.trim()||"오늘의 생활 아이템";
   const price=current?.price||$("price").value;
   const benefits=$("benefits").value.split(",").map(x=>x.trim()).filter(Boolean);
