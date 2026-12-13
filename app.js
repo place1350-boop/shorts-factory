@@ -200,7 +200,7 @@ function makeScript(){
   if(contentMode==="knowledge" || contentMode==="mystery"){
     const scenes=buildScenes(); sceneText.splice(0,sceneText.length,...scenes);
     const title=scenes[0].head;
-    $("script").textContent=scenes.map((s,i)=>`[장면 ${i+1}]\\n${s.head}\\n${s.voice}`).join("\\n\\n")+"\\n\\n정보형 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.";
+    $("script").textContent=scenes.map((s,i)=>`[장면 ${i+1}]\n${s.head}\n${s.voice}`).join("\n\n")+(contentMode==="mystery"?"\n\n호기심·미스터리 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.":"\n\n정보형 콘텐츠입니다. 게시 전 사실과 출처를 확인하세요.");
     drawCanvas(scenes); return;
   }
   if(!current){
@@ -242,10 +242,49 @@ function drawImageCover(ctx,img,x,y,w,h,zoom=1){
   const sx=(img.width-sw)/2, sy=(img.height-sh)/2;
   ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
 }
+function drawAutoVisual(ctx,scene,index,progress){
+ const text=(scene.head+" "+scene.body).toLowerCase();
+ let icon="✨";
+ if(/문어|해달|수달|벌|동물|물고기/.test(text))icon=/문어/.test(text)?"🐙":/벌/.test(text)?"🐝":/물고기/.test(text)?"🐟":"🦦";
+ else if(/바다|파랗게 빛|플랑크톤|물기둥/.test(text))icon="🌊";
+ else if(/우주|블랙홀|태양|달|별|빛/.test(text))icon="🪐";
+ else if(/돌|스톤헨지|로마|역사|건축/.test(text))icon="🗿";
+ else if(/눈|착시|그림|심리/.test(text))icon="👁️";
+ else if(/비|구름|하늘|번개|자연/.test(text))icon="🌌";
+ else if(/뇌|인체|하품|피부/.test(text))icon="🧠";
+ const t=performance.now()/1000;
+ ctx.save();
+ // Soft glowing rings and drifting particles form a topic-matched motion graphic.
+ const cx=W*.72, cy=H*.43, pulse=1+Math.sin(t*1.6+index)*.035;
+ for(let r=250;r>=110;r-=70){
+  ctx.beginPath();ctx.arc(cx,cy,r*pulse,0,Math.PI*2);
+  ctx.strokeStyle="rgba(126,177,255,"+(0.10+(r/250)*.08)+")";ctx.lineWidth=5;ctx.stroke();
+ }
+ for(let n=0;n<18;n++){
+  const angle=t*.22+n*Math.PI*2/18+index*.35;
+  const radius=165+(n%4)*32;
+  const x=cx+Math.cos(angle)*radius, y=cy+Math.sin(angle)*radius;
+  ctx.beginPath();ctx.arc(x,y,5+(n%3)*3,0,Math.PI*2);
+  ctx.fillStyle="rgba(147,205,255,"+(0.35+(n%3)*.15)+")";ctx.fill();
+ }
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.font="220px system-ui, Apple Color Emoji, Noto Color Emoji";
+ ctx.shadowColor="rgba(95,160,255,.65)";ctx.shadowBlur=55;
+ ctx.fillText(icon,cx,cy+Math.sin(t*1.4)*16);
+ ctx.shadowBlur=0;
+ // A small moving light streak adds a cinematic transition.
+ const streak=((t*110+index*180)%520)-260;
+ ctx.translate(cx,cy);ctx.rotate(-.55);
+ const g=ctx.createLinearGradient(streak-100,0,streak+100,0);
+ g.addColorStop(0,"rgba(120,190,255,0)");g.addColorStop(.5,"rgba(150,210,255,.35)");g.addColorStop(1,"rgba(120,190,255,0)");
+ ctx.fillStyle=g;ctx.fillRect(streak-100,-5,200,10);
+ ctx.restore();
+}
 function drawScene(ctx,scenes,index,progress){
   const s=scenes[index]||scenes[0]; const title=current?.name||$("name").value||"오늘의 발견";
   ctx.clearRect(0,0,W,H);
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#111d34");grad.addColorStop(1,"#07101e");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  if(contentMode!=="product" && (!productVideoElement || productVideoElement.paused)) drawAutoVisual(ctx,s,index,progress);
   if(!batchRendering && productVideoElement && productVideoElement.readyState>=2 && !productVideoElement.paused){
     ctx.save();
     ctx.globalAlpha=.88;
@@ -454,7 +493,7 @@ async function renderSavedProductsBatch(){
       $("url").value=p.url||"";
       const scenes=buildScenes();
       sceneText.splice(0,sceneText.length,...scenes);
-      $("script").textContent=scenes.map((s,n)=>"[장면 "+(n+1)+"]\\n"+s.head+"\\n"+s.voice).join("\\n\\n")+"\\n\\n이 게시물에는 제휴 링크가 포함될 수 있습니다.";
+      $("script").textContent=scenes.map((s,n)=>"[장면 "+(n+1)+"]\n"+s.head+"\n"+s.voice).join("\n\n")+"\n\n이 게시물에는 제휴 링크가 포함될 수 있습니다.";
       drawCanvas(scenes);
       $("batchStatus").textContent=(i+1)+" / 3 제작 중: "+p.name+" · 약 30초가 걸립니다.";
       $("renderVideo").click();
