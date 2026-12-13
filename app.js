@@ -610,45 +610,46 @@ function englishTopicQuery(topic){
  const fallback={"우주":"space astronomy planets stars","인체":"human body anatomy biology","동물":"wildlife animals nature","과학":"science physics experiment","생활상식":"everyday science nature","자연현상":"natural phenomenon weather","역사 속 수수께끼":"ancient history archaeology","심리·착시":"optical illusion psychology","우주의 미스터리":"space astronomy nebula"};
  return fallback[category]||"science nature documentary";
 }
-async function captureBrowserNarration(scenes){
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!("speechSynthesis" in window))throw new Error("이 기기에서는 음성 자동 녹음을 지원하지 않습니다.");
- const text=scenes.map(s=>s.voice||s.body||s.head).filter(Boolean);
- if(!text.length)throw new Error("읽을 대본이 없습니다.");
- const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
- const mime=["audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
- const rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});
- const chunks=[];
- rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
- const finished=new Promise((resolve,reject)=>{rec.onerror=()=>reject(new Error("음성 녹음 중 오류가 발생했습니다."));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||"audio/webm"}));});
- const voices=await new Promise(resolve=>{
-  const list=speechSynthesis.getVoices();if(list.length)return resolve(list);
-  let done=false;const timer=setTimeout(()=>{if(!done){done=true;resolve(speechSynthesis.getVoices());}},900);
-  speechSynthesis.onvoiceschanged=()=>{if(!done){done=true;clearTimeout(timer);resolve(speechSynthesis.getVoices());}};
- });
- const ko=voices.find(v=>/^ko([-_]|$)/i.test(v.lang))||null;
- rec.start(250);
- try{
-  for(const line of text){
-   await new Promise((resolve,reject)=>{
-    const u=new SpeechSynthesisUtterance(line);
-    u.lang="ko-KR";u.rate=1.0;u.pitch=1;u.volume=1;if(ko)u.voice=ko;
-    u.onend=resolve;u.onerror=()=>reject(new Error("한국어 음성 재생에 실패했습니다."));
-    speechSynthesis.speak(u);
+let localTtsRuntimePromise=null;
+async function getLocalKoreanTts(){
+ if(!localTtsRuntimePromise){
+  localTtsRuntimePromise=(async()=>{
+   const status=$("autoSourceStatus");
+   status.textContent="한국어 음성 엔진을 준비합니다. 최초 1회 약 100MB 안팎의 모델을 내려받을 수 있습니다.";
+   const [ort,helper]=await Promise.all([
+    import("https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/+esm"),
+    import("https://cdn.jsdelivr.net/gh/cskwork/supertonic-tts@main/app/helper.js")
+   ]);
+   helper.configureOrt(ort);
+   const base="https://huggingface.co/132262b/supertonic-3-onnx-web/resolve/main";
+   const onnx=base+"/onnx";
+   const styleUrl=base+"/voice_styles/F1.json";
+   const opts={executionProviders:["wasm"],graphOptimizationLevel:"all"};
+   const loaded=await helper.loadTextToSpeech(onnx,opts,(name,n,total)=>{
+    status.textContent="한국어 음성 엔진 다운로드·준비 중: "+name+" ("+n+"/"+total+")";
    });
-   await new Promise(resolve=>setTimeout(resolve,180));
-  }
-  await new Promise(resolve=>setTimeout(resolve,350));
-  speechSynthesis.cancel();
-  rec.stop();
-  const blob=await finished;
-  if(blob.size<1500)throw new Error("녹음된 음성이 너무 짧습니다. 휴대폰 스피커 음량을 높이고 다시 시도해 주세요.");
-  narrationFile=blob;
-  $("videoStatus").textContent="한국어 음성 녹음 완료 · 영상에 음성을 포함합니다.";
-  return blob;
- }catch(err){
-  speechSynthesis.cancel();if(rec.state!=="inactive")rec.stop();await finished.catch(()=>{});
-  throw err;
- }finally{stream.getTracks().forEach(t=>t.stop());}
+   const style=await helper.loadVoiceStyle([styleUrl]);
+   return {tts:loaded.textToSpeech,style,writeWavFile:helper.writeWavFile};
+  })().catch(err=>{localTtsRuntimePromise=null;throw err;});
+ }
+ return localTtsRuntimePromise;
+}
+async function captureBrowserNarration(scenes){
+ const lines=scenes.map(s=>(s.voice||s.body||s.head||"").trim()).filter(Boolean);
+ if(!lines.length)throw new Error("읽을 대본이 없습니다.");
+ const engine=await getLocalKoreanTts();
+ const fullText=lines.join(" ");
+ $("autoSourceStatus").textContent="한국어 AI 음성을 생성하고 있습니다. 마이크 권한은 필요하지 않습니다.";
+ const {wav,duration}=await engine.tts.call(fullText,"ko",engine.style,5,1.0,0.22,(step,total)=>{
+  $("autoSourceStatus").textContent="한국어 AI 음성 생성 중… "+step+"/"+total;
+ });
+ const length=Math.floor(engine.tts.sampleRate*duration[0]);
+ const wavBuffer=engine.writeWavFile(wav.slice(0,length),engine.tts.sampleRate);
+ const blob=new Blob([wavBuffer],{type:"audio/wav"});
+ if(blob.size<4000)throw new Error("AI 음성 파일이 비어 있습니다.");
+ narrationFile=blob;
+ $("autoSourceStatus").textContent="한국어 AI 음성 생성 완료 · 마이크 없이 영상에 자동 삽입합니다.";
+ return blob;
 }
 async function findLicensedCommonsVideos(topic){
  const q="filetype:video "+englishTopicQuery(topic);
