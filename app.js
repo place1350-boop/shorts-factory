@@ -2,10 +2,12 @@ const $ = id => document.getElementById(id);
 let saved = [], current = null, imageData = null, videoBlob = null, renderTimer = null, narrationFile = null, wakeLock = null, batchRendering = false;
 try { saved = JSON.parse(localStorage.getItem("sf_products") || "[]"); } catch { saved = []; }
 const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 5;
-const getSceneSeconds=()=>contentMode==="product"?5:2.5;
+const getSceneSeconds=()=>2.5;
 const sceneText = [];
 
-let contentMode="product";
+let contentMode="knowledge";
+let sourceAttribution="";
+let sourceVideoUrl="";
 const knowledgeBank = {
  "우주":[
   {title:"우주에서는 소리가 들리지 않을까?",hook:"우주에서 폭발이 일어나도 소리가 들리지 않는 이유, 알고 있나요?",facts:["소리는 공기나 물 같은 매질의 진동으로 전달됩니다.","우주 공간은 대부분 진공에 가까워 소리를 전달할 매질이 거의 없습니다.","그래서 우주 공간을 직접 지나가는 소리는 들을 수 없습니다."],payoff:"영화 속 우주 전투 장면의 큰 폭발음은 관객을 위한 연출입니다.",source:"NASA의 진공·소리 설명 자료를 참고해 추가 확인하세요."},
@@ -370,7 +372,7 @@ function drawAutoVisual(ctx,scene,index,progress){
  ctx.restore();
 }
 function drawScene(ctx,scenes,index,progress){
-  const s=scenes[index]||scenes[0]; const title=current?.name||$("name").value||"오늘의 발견";
+  const s=scenes[index]||scenes[0]; const title=sceneText[0]?.head||"오늘의 발견";
   ctx.clearRect(0,0,W,H);
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#111d34");grad.addColorStop(1,"#07101e");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
   if(contentMode!=="product" && (!productVideoElement || productVideoElement.paused)) drawAutoVisual(ctx,s,index,progress);
@@ -408,6 +410,7 @@ function drawScene(ctx,scenes,index,progress){
   }
   if(index===scenes.length-1){ctx.fillStyle="rgba(5,14,27,.82)";rounded(ctx,68,1580,944,112,24);ctx.fillStyle="#8fd6ff";ctx.font="bold 42px system-ui";ctx.fillText(contentMode==="mystery"?"당신의 생각은?":contentMode==="knowledge"?"새로운 사실을 기억해 주세요":"구매 전 상세 정보를 확인하세요",104,1650);}
   ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="28px system-ui";ctx.fillText(`${index+1} / ${scenes.length}  ·  ${title}`,68,1810);
+  if(sourceAttribution && index===scenes.length-1){ctx.font="20px system-ui";ctx.fillStyle="rgba(255,255,255,.86)";ctx.fillText("출처: "+sourceAttribution.slice(0,75),68,1760);}
   ctx.save();
   const fade=Math.min(1,progress/.16,(1-progress)/.12);
   ctx.fillStyle=`rgba(5,10,18,${Math.max(0,1-fade)*.72})`;
@@ -425,7 +428,7 @@ function download(name,blob){
 }
 $("downloadSrt").onclick=()=>{
   const scenes=sceneText.length?sceneText:buildScenes();const s=scenes.map((s,i)=>{
-    const shotSeconds=contentMode==="product"?5:2.5;const start=i*shotSeconds,end=(i+1)*shotSeconds;
+    const shotSeconds=2.5;const start=i*shotSeconds,end=(i+1)*shotSeconds;
     const stamp=t=>`00:00:${String(t).padStart(2,"0")},000`;
     return `${i+1}\n${stamp(start)} --> ${stamp(end)}\n${s.voice}\n`;
   }).join("\n");
@@ -584,15 +587,51 @@ $("renderVideo").onclick=async()=>{
   }
 };
 $("downloadVideo").onclick=()=>{if(videoBlob)download("shorts-factory-30s.webm",videoBlob);};
+async function findLicensedCommonsVideo(topic){
+ const category=contentMode==="knowledge"?$("knowledgeCategory").value:$("mysteryCategory").value;
+ const terms={"우주":"space astronomy planets stars","인체":"human body anatomy biology","동물":"wildlife animals nature","과학":"science physics experiment","생활상식":"everyday science nature","자연현상":"natural phenomenon weather","역사 속 수수께끼":"ancient history archaeology","심리·착시":"optical illusion psychology","우주의 미스터리":"space astronomy nebula"};
+ const q=(terms[category]||category+" science")+" "+(topic||"documentary");
+ const api="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q+" filetype:video filemime:video/webm")+"&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|extmetadata&format=json&origin=*";
+ const response=await fetch(api);if(!response.ok)throw new Error("공개 영상 검색 서버에 연결하지 못했습니다.");
+ const data=await response.json();
+ for(const page of Object.values(data.query?.pages||{})){
+  const info=page.imageinfo?.[0];if(!info?.url||!info.url.toLowerCase().includes(".webm"))continue;
+  const meta=info.extmetadata||{};
+  const license=(meta.LicenseShortName?.value||meta.UsageTerms?.value||"").replace(/<[^>]*>/g,"").trim();
+  if(!/^(CC0|CC BY|CC BY-SA|Public domain)/i.test(license)||/NC|ND|Non.?commercial|No.?Derivatives/i.test(license))continue;
+  const artist=(meta.Artist?.value||"Unknown creator").replace(/<[^>]*>/g,"").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  const title=(meta.ObjectName?.value||page.title.replace(/^File:/,"")).replace(/<[^>]*>/g,"");
+  return {url:info.url,title,artist,license,filePage:info.descriptionurl||"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replace(/ /g,"_"))};
+ }
+ return null;
+}
+async function loadCommonsVideo(source){
+ if(productVideoObjectUrl){URL.revokeObjectURL(productVideoObjectUrl);productVideoObjectUrl=null;}
+ productVideoElement=document.createElement("video");
+ productVideoElement.crossOrigin="anonymous";productVideoElement.src=source.url;
+ productVideoElement.muted=true;productVideoElement.loop=true;productVideoElement.playsInline=true;productVideoElement.preload="auto";
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error("영상 파일 로딩 시간이 초과됐습니다.")),18000);
+  productVideoElement.oncanplay=()=>{clearTimeout(timer);resolve();};
+  productVideoElement.onerror=()=>{clearTimeout(timer);reject(new Error("영상 형식 또는 연결 문제로 재생할 수 없습니다."));};
+  productVideoElement.load();
+ });
+ await productVideoElement.play();
+ sourceVideoUrl=source.filePage;sourceAttribution=source.title+" · "+source.artist+" · "+source.license;
+ drawCanvas(sceneText);
+}
 $("autoCreateVideo").onclick=async()=>{
- if(contentMode==="product"){alert("원클릭 자동 제작은 현재 지식·미스터리 모드에서 사용할 수 있습니다. 먼저 콘텐츠 종류를 바꿔 주세요.");return;}
+
  const btn=$("autoCreateVideo");
  btn.disabled=true;
  try{
   makeScript();
   const scenes=sceneText.slice();
   if(!scenes.length)throw new Error("대본을 만들지 못했습니다.");
-  $("videoStatus").textContent="1/3 대본과 장면 구성을 완료했습니다. 영상 제작을 시작합니다.";
+  $("autoSourceStatus").textContent="공개 라이선스 해외 영상을 검색하고 있습니다.";
+  sourceAttribution="";sourceVideoUrl="";
+  try{const source=await findLicensedCommonsVideo(scenes[0].head);if(source){await loadCommonsVideo(source);$("autoSourceStatus").textContent="영상 확보 완료: "+source.title+" · "+source.license+" · "+source.filePage;}else{productVideoElement=null;$("autoSourceStatus").textContent="적합한 공개 영상이 없어 주제별 그래픽으로 제작합니다.";}}catch(sourceErr){productVideoElement=null;$("autoSourceStatus").textContent="해외 영상 검색 실패: "+sourceErr.message+" · 주제별 그래픽으로 제작합니다.";}
+  $("videoStatus").textContent="영상과 한국어 자막을 합성합니다.";
   $("downloadVideo").disabled=true;
   $("renderVideo").click();
   await new Promise((resolve,reject)=>{
@@ -605,14 +644,14 @@ $("autoCreateVideo").onclick=async()=>{
    };
    setTimeout(poll,350);
   });
-  $("videoStatus").textContent="2/3 영상 생성 완료. 자막과 영상을 저장합니다.";
+  $("videoStatus").textContent="영상 생성 완료. 자막과 영상을 저장합니다.";
   const srt=scenes.map((s,i)=>{
    const sec=getSceneSeconds(),stamp=t=>{const m=Math.floor(t/60),ss=Math.floor(t%60),ms=Math.round((t-Math.floor(t))*1000);return "00:"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")+","+String(ms).padStart(3,"0");};
    return (i+1)+"\n"+stamp(i*sec)+" --> "+stamp((i+1)*sec)+"\n"+(s.voice||s.body)+"\n";
   }).join("\n");
   download("shorts-captions.srt",new Blob([srt],{type:"text/plain;charset=utf-8"}));
   $("downloadVideo").click();
-  $("videoStatus").textContent="3/3 완료! 영상(WebM)과 자막(SRT)을 저장했습니다. 음성은 별도 녹음/파일 삽입이 필요합니다.";
+  $("videoStatus").textContent="완료! 영상(WebM)과 한국어 자막(SRT)을 저장했습니다. 현재 버전은 무음 영상이며 음성 자동 합성은 지원하지 않습니다.";
  }catch(err){$("videoStatus").textContent="자동 제작 중단: "+err.message;}
  finally{btn.disabled=false;}
 };
@@ -674,5 +713,5 @@ async function renderSavedProductsBatch(){
 }
 $("batchRender").addEventListener("click",renderSavedProductsBatch);
 
-drawProducts();updateKoreanVideoSearch();drawCanvas(buildScenes());
+if($("products"))drawProducts();if($("findProductVideo"))updateKoreanVideoSearch();drawCanvas(buildScenes());
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
