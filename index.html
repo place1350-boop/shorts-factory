@@ -19,7 +19,7 @@ textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns
 button,.button{border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:#07111f;font-weight:750;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 button.secondary,.button.secondary{background:#29364b;color:var(--text)}button.green{background:var(--green);color:#062015}button:disabled{opacity:.45;cursor:not-allowed}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
-.product{border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:9px}.product strong{display:block;margin-bottom:4px}.product small{color:var(--muted);word-break:break-all}
+.candidate{border:1px solid #3a4b65;border-radius:11px;padding:12px;margin-top:9px;background:#111a28}.candidate strong{display:block;margin-bottom:5px}.candidate small{color:var(--muted);display:block;line-height:1.5}.product{border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:9px}.product strong{display:block;margin-bottom:4px}.product small{color:var(--muted);word-break:break-all}
 #preview{width:min(100%,330px);aspect-ratio:9/16;background:#090d14;border-radius:15px;display:block;margin:12px auto;border:1px solid #344258}
 pre{white-space:pre-wrap;word-break:break-word;background:#0e1420;border:1px solid var(--line);border-radius:10px;padding:12px;color:#e6edf7;line-height:1.55}
 .badge{display:inline-block;padding:4px 8px;border-radius:99px;background:#20344f;color:#9ec6ff;font-size:11px;margin-bottom:8px}
@@ -33,7 +33,18 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <main>
 <section class="card">
  <span class="badge">1 · 상품 후보 수집</span><h2>상품 검색 및 등록</h2>
- <p class="hint">쿠팡 API가 발급되기 전에는 검색 결과를 확인하고 상품 정보를 직접 등록하는 방식으로 작동합니다. 자동 스크래핑은 하지 않습니다.</p>
+ <p class="hint">쿠팡 API 승인 전에는 공개 쇼핑 검색 결과 기반 후보를 제안합니다. 가격·평점은 참고값이며 쿠팡 상품 정보와 다를 수 있습니다. 상품 페이지에서 확인 후 저장하세요.</p>
+ <label>후보 분야</label>
+ <select id="candidateCategory">
+  <option value="생활용품">생활용품 전체</option>
+  <option value="주방 정리">주방 정리</option>
+  <option value="청소용품">청소용품</option>
+  <option value="욕실용품">욕실용품</option>
+  <option value="수납 정리">수납 정리</option>
+ </select>
+ <div class="actions"><button id="collectCandidates" class="green">오늘의 후보 3개 불러오기</button></div>
+ <div id="candidateStatus" class="hint">공개 검색 결과를 바탕으로 후보를 제안합니다. 가격·평점은 수집 시점과 판매처에 따라 달라질 수 있습니다.</div>
+ <div id="candidateList"></div>
  <label>상품 검색어</label><input id="query" placeholder="예: 무선 미니 청소기">
  <div class="actions"><button id="searchBtn">쿠팡에서 상품 검색</button><button class="secondary" id="webSearchBtn">웹에서 후보 찾기</button></div>
  <label>상품명</label><input id="name" placeholder="상품 이름">
@@ -54,7 +65,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 </section>
 <section class="card">
  <span class="badge">3 · 영상 제작 및 확인</span><h2>30초 9:16 세로 영상 만들기</h2>
- <p class="hint">상품 사진과 장면별 문구로 30초 세로 영상(WebM)을 만듭니다. 음성 미리 듣기는 기기의 한국어 음성을 사용합니다. 브라우저 내보내기 영상에는 음성이 합쳐지지 않으므로 음성은 별도 확인이 필요합니다.</p>
+ <p class="hint">상품 사진과 장면별 문구로 30초 세로 영상(WebM)을 만듭니다. 녹음한 내레이션 파일을 추가하면 영상에 소리도 함께 넣을 수 있습니다. (MP3/WAV/M4A 등 브라우저가 재생할 수 있는 파일)</p>
+ <label>내레이션 음성 파일(선택 · 영상에 포함)</label><input id="voiceFile" type="file" accept="audio/*">
+ <p class="hint">음성 파일이 없으면 무음 영상으로 저장됩니다. 한국어 음성 미리 듣기는 기기 음성으로 별도 재생됩니다.</p>
  <canvas id="preview" width="1080" height="1920"></canvas>
  <div class="actions"><button id="speakScript" class="secondary">한국어 음성 미리 듣기</button><button id="stopSpeech" class="secondary">음성 정지</button></div>
  <div class="actions"><button id="renderVideo" class="green">30초 영상 생성</button><button id="downloadVideo" class="secondary" disabled>영상 저장(WebM)</button></div>

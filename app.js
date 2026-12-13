@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let saved = [], current = null, imageData = null, videoBlob = null, renderTimer = null;
+let saved = [], current = null, imageData = null, videoBlob = null, renderTimer = null, narrationFile = null, wakeLock = null;
 try { saved = JSON.parse(localStorage.getItem("sf_products") || "[]"); } catch { saved = []; }
 const W = 1080, H = 1920, FPS = 24, DURATION = 30, SCENE_SECONDS = 5;
 const sceneText = [];
@@ -16,6 +16,57 @@ function drawProducts(){
   box.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{ current=saved[+b.dataset.use]; imageData=current.image||null; $("name").value=current.name; $("price").value=current.price||""; $("rating").value=current.rating||""; $("url").value=current.url||""; makeScript(); });
   box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ saved.splice(+b.dataset.del,1); persist(); });
 }
+
+
+// Public-search candidate suggestions (not a live Coupang API feed).
+const candidateSets = {
+ "생활용품": [
+  {name:"라이프썸 자동 거품 손세정기 (LFS-HA11)",price:19900,rating:"4.7",reviews:"1,035",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%82%B6%EC%9D%98%EC%A7%88%EC%83%81%EC%8A%B9%ED%85%9C",search:"라이프썸 자동 거품 손세정기"},
+  {name:"OLLY 충전식 스텐 센서 디스펜서",price:45800,rating:"4.8",reviews:"83",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%86%90",search:"OLLY 충전식 스텐 센서 디스펜서"},
+  {name:"기본에 두툼한 물걸레 청소포",price:12900,rating:"4.8",reviews:"853",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%86%90",search:"기본에 물걸레 청소포"}
+ ],
+ "주방 정리": [
+  {name:"드림홀리데이 싱크롤",price:10900,rating:"4.8",reviews:"119",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%82%B6%EC%9D%98%EC%A7%88%EC%83%81%EC%8A%B9%ED%85%9C",search:"드림홀리데이 싱크롤"},
+  {name:"리빙해피 주방수납 모음",price:6800,rating:"4.5",reviews:"1,291",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%82%B6%EC%9D%98%EC%A7%88%EC%83%81%EC%8A%B9%ED%85%9C",search:"리빙해피 주방수납"},
+  {name:"HICKIES 주방 회전 트레이",price:2150,rating:"4.7",reviews:"3,079",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%82%B6%EC%9D%98%EC%A7%88%EC%83%81%EC%8A%B9%ED%85%9C",search:"HICKIES 주방 회전 트레이"}
+ ],
+ "청소용품": [
+  {name:"기본에 두툼한 물걸레 청소포",price:12900,rating:"4.8",reviews:"853",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%86%90",search:"기본에 물걸레 청소포"},
+  {name:"디어커스 원데이 수세미 에코컷",price:15900,rating:"정보 미확인",reviews:"정보 미확인",source:"랭킹박스 토스쇼핑 주방용품 랭킹",url:"https://rankingbox.kr/toss/best/29967",search:"디어커스 원데이 수세미 에코컷"},
+  {name:"한예지 클린터치 위생장갑",price:7900,rating:"정보 미확인",reviews:"정보 미확인",source:"랭킹박스 토스쇼핑 주방용품 랭킹",url:"https://rankingbox.kr/toss/best/29967",search:"한예지 클린터치 위생장갑"}
+ ],
+ "욕실용품": [
+  {name:"라이프썸 자동 거품 손세정기 (LFS-HA11)",price:19900,rating:"4.7",reviews:"1,035",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%82%B6%EC%9D%98%EC%A7%88%EC%83%81%EC%8A%B9%ED%85%9C",search:"라이프썸 자동 거품 손세정기"},
+  {name:"무아스 퓨어앤클린 소프트버블 메탈 자동 손세정기",price:44800,rating:"4.9",reviews:"2,320",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%86%90",search:"무아스 자동 손세정기"},
+  {name:"오르미 클린덕 자동 거품비누 디스펜서",price:23900,rating:"4.9",reviews:"349",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%86%90",search:"오르미 클린덕 디스펜서"}
+ ],
+ "수납 정리": [
+  {name:"리빙해피 주방수납 모음",price:6800,rating:"4.5",reviews:"1,291",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%82%B6%EC%9D%98%EC%A7%88%EC%83%81%EC%8A%B9%ED%85%9C",search:"리빙해피 주방수납"},
+  {name:"홈비 화장대 수납 정리함",price:27900,rating:"4.7",reviews:"829",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%82%B6%EC%9D%98%EC%A7%88%EC%83%81%EC%8A%B9%ED%85%9C",search:"홈비 화장대 수납 정리함"},
+  {name:"HICKIES 주방 회전 트레이",price:2150,rating:"4.7",reviews:"3,079",source:"오늘의집 검색 결과",url:"https://ohou.se/productions/feed?query=%EC%82%B6%EC%9D%98%EC%A7%88%EC%83%81%EC%8A%B9%ED%85%9C",search:"HICKIES 주방 회전 트레이"}
+ ]
+};
+function renderCandidates(){
+ const box=$("candidateList"); if(!box)return;
+ const category=$("candidateCategory").value;
+ const items=candidateSets[category]||candidateSets["생활용품"];
+ box.innerHTML=items.map((p,i)=>`<div class="candidate"><strong>${esc(p.name)}</strong><small>표시 가격: ${p.price.toLocaleString()}원 · 평점: ${esc(p.rating)} · 리뷰: ${esc(p.reviews)}<br>출처: ${esc(p.source)}<br>상품 이미지: 출처 페이지에서 확인 필요 (자동 복사 안 됨)</small><div class="actions"><button class="secondary" data-cand-search="${i}">상품 검색</button><button data-cand-save="${i}">후보 저장</button></div></div>`).join("");
+ box.querySelectorAll("[data-cand-search]").forEach(b=>b.onclick=()=>{
+  const p=items[+b.dataset.candSearch];
+  window.open("https://www.coupang.com/np/search?q="+encodeURIComponent(p.search),"_blank","noopener");
+ });
+ box.querySelectorAll("[data-cand-save]").forEach(b=>b.onclick=()=>{
+  const p=items[+b.dataset.candSave];
+  const item={name:p.name,price:String(p.price),rating:p.rating==="정보 미확인"?"":p.rating,url:p.url,image:"",source:p.source,reviews:p.reviews};
+  saved.unshift(item); current=item; persist();
+  $("name").value=item.name; $("price").value=item.price; $("rating").value=item.rating; $("url").value=item.url;
+  $("candidateStatus").textContent="후보를 저장했어요. 상품 페이지에서 최신 가격·평점·이미지를 확인한 뒤 수정해 주세요.";
+ });
+ $("candidateStatus").textContent="공개 검색 결과 기반 후보 3개입니다. 표시 가격·평점은 수집 시점의 참고값이며 쿠팡 판매가가 아닙니다.";
+}
+$("collectCandidates").onclick=renderCandidates;
+$("candidateCategory").onchange=renderCandidates;
+
 $("searchBtn").onclick=()=>{ const q=$("query").value.trim(); if(!q)return alert("검색어를 입력해 주세요."); window.open("https://www.coupang.com/np/search?q="+encodeURIComponent(q),"_blank","noopener"); };
 $("webSearchBtn").onclick=()=>{ const q=$("query").value.trim(); if(!q)return alert("검색어를 입력해 주세요."); window.open("https://www.google.com/search?q="+encodeURIComponent(q+" 상품 리뷰"),"_blank","noopener"); };
 $("photo").onchange=e=>{
@@ -88,14 +139,16 @@ function drawScene(ctx,scenes,index,progress){
   const s=scenes[index]||scenes[0]; const title=current?.name||$("name").value||"오늘의 발견";
   ctx.clearRect(0,0,W,H);
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#111d34");grad.addColorStop(1,"#07101e");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  if(imageData){
-    const img=new Image();
-    if(drawScene.cachedImage?.src===imageData && drawScene.cachedImage.complete){
-      ctx.save();ctx.globalAlpha=.68;drawImageCover(ctx,drawScene.cachedImage,0,0,W,H,1+progress*.07);ctx.restore();
-      const shade=ctx.createLinearGradient(0,0,0,H);shade.addColorStop(0,"rgba(4,10,20,.25)");shade.addColorStop(1,"rgba(4,10,20,.92)");ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
-    } else {
-      img.onload=()=>{drawScene.cachedImage=img;};img.src=imageData;
-    }
+  if(drawScene.cachedImage && drawScene.cachedImage.complete){
+    ctx.save();
+    ctx.globalAlpha=.76;
+    const zoom=1.02+progress*.10;
+    drawImageCover(ctx,drawScene.cachedImage,0,0,W,H,zoom);
+    ctx.restore();
+    const shade=ctx.createLinearGradient(0,0,0,H);
+    shade.addColorStop(0,"rgba(4,10,20,.18)");
+    shade.addColorStop(1,"rgba(4,10,20,.88)");
+    ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
   }
   ctx.fillStyle="#a9cbff";ctx.font="bold 38px system-ui";ctx.fillText("SHORTS FACTORY  •  생활 아이템",68,120);
   ctx.fillStyle="#fff";ctx.font="bold 70px system-ui";
@@ -132,34 +185,94 @@ $("speakScript").onclick=()=>{
   scenes.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.voice);u.lang=jp?"ja-JP":"ko-KR";u.rate=1.02;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),i*5000);});
 };
 $("stopSpeech").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();};
+$("voiceFile").onchange=e=>{
+  narrationFile=e.target.files && e.target.files[0] ? e.target.files[0] : null;
+  $("videoStatus").textContent=narrationFile ? `내레이션 파일 선택됨: ${narrationFile.name}` : "내레이션 파일이 선택되지 않았습니다.";
+};
+async function preloadProductImage(){
+  drawScene.cachedImage=null;
+  if(!imageData) return null;
+  const img=new Image();
+  img.src=imageData;
+  await new Promise((resolve,reject)=>{
+    img.onload=resolve;
+    img.onerror=()=>reject(new Error("상품 이미지 파일을 읽지 못했습니다."));
+  });
+  drawScene.cachedImage=img;
+  return img;
+}
 $("renderVideo").onclick=async()=>{
-  const scenes=sceneText.length?sceneText:buildScenes();if(!scenes.length)return alert("먼저 대본을 만들어 주세요.");
+  const scenes=sceneText.length?sceneText:buildScenes();
+  if(!scenes.length)return alert("먼저 대본을 만들어 주세요.");
   const c=$("preview"),ctx=c.getContext("2d");
   if(!c.captureStream||!window.MediaRecorder)return alert("Chrome 최신 버전에서 다시 시도해 주세요.");
-  if(renderTimer)clearInterval(renderTimer);
-  const stream=c.captureStream(FPS),chunks=[];
-  const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-  const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-  rec.onerror=()=>{$("videoStatus").textContent="영상 생성 중 오류가 발생했습니다.";};
-  rec.onstop=()=>{
-    videoBlob=new Blob(chunks,{type:"video/webm"});$("downloadVideo").disabled=!videoBlob.size;
-    $("videoStatus").textContent=`완료: ${DURATION}초 · 9:16 · ${Math.round(videoBlob.size/1024/1024*10)/10}MB · WebM`;
-    stream.getTracks().forEach(t=>t.stop());
-  };
-  $("renderVideo").disabled=true;$("videoStatus").textContent="30초 영상 생성 중… 화면을 닫지 마세요.";
-  rec.start(250);
-  const start=performance.now();
-  renderTimer=setInterval(()=>{
-    const elapsed=(performance.now()-start)/1000;
-    const index=Math.min(scenes.length-1,Math.floor(elapsed/SCENE_SECONDS));
-    const progress=(elapsed%SCENE_SECONDS)/SCENE_SECONDS;
-    drawScene(ctx,scenes,index,progress);
-    if(elapsed>=DURATION){
-      clearInterval(renderTimer);renderTimer=null;rec.stop();$("renderVideo").disabled=false;
-      drawScene(ctx,scenes,scenes.length-1,1);
+  if(renderTimer)cancelAnimationFrame(renderTimer);
+  $("renderVideo").disabled=true;
+  $("downloadVideo").disabled=true;
+  videoBlob=null;
+  try{
+    await preloadProductImage();
+    if(navigator.wakeLock && navigator.wakeLock.request){
+      try{ wakeLock=await navigator.wakeLock.request("screen"); }catch(e){}
     }
-  },1000/FPS);
+    const canvasStream=c.captureStream(FPS);
+    let mixedStream=canvasStream;
+    let audioContext=null, audioSource=null, audioDestination=null;
+    if(narrationFile){
+      audioContext=new (window.AudioContext||window.webkitAudioContext)();
+      await audioContext.resume();
+      const buffer=await audioContext.decodeAudioData(await narrationFile.arrayBuffer());
+      audioSource=audioContext.createBufferSource();
+      audioSource.buffer=buffer;
+      audioDestination=audioContext.createMediaStreamDestination();
+      const gain=audioContext.createGain();
+      gain.gain.value=1;
+      audioSource.connect(gain);
+      gain.connect(audioDestination);
+      mixedStream=new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...audioDestination.stream.getAudioTracks()
+      ]);
+    }
+    const chunks=[];
+    const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+    const rec=new MediaRecorder(mixedStream,mime?{mimeType:mime,videoBitsPerSecond:5000000}: {videoBitsPerSecond:5000000});
+    rec.ondataavailable=e=>{if(e.data && e.data.size)chunks.push(e.data);};
+    rec.onerror=()=>{
+      $("videoStatus").textContent="영상 생성 중 오류가 발생했습니다. Chrome에서 다시 시도해 주세요.";
+      $("renderVideo").disabled=false;
+    };
+    rec.onstop=async()=>{
+      videoBlob=new Blob(chunks,{type:rec.mimeType||"video/webm"});
+      $("downloadVideo").disabled=!videoBlob.size;
+      $("videoStatus").textContent=`완료: 약 30초 · 1080×1920 · ${narrationFile?"내레이션 포함":"무음"} · ${Math.round(videoBlob.size/1024/1024*10)/10}MB · WebM`;
+      mixedStream.getTracks().forEach(t=>t.stop());
+      if(audioContext){try{await audioContext.close();}catch(e){}}
+      if(wakeLock){try{await wakeLock.release();}catch(e){} wakeLock=null;}
+      $("renderVideo").disabled=false;
+    };
+    rec.start(1000);
+    if(audioSource) audioSource.start(0);
+    const started=performance.now();
+    const drawFrame=now=>{
+      const elapsed=Math.min(DURATION,(now-started)/1000);
+      const index=Math.min(scenes.length-1,Math.floor(elapsed/SCENE_SECONDS));
+      const progress=(elapsed-index*SCENE_SECONDS)/SCENE_SECONDS;
+      drawScene(ctx,scenes,index,Math.min(1,progress));
+      $("videoStatus").textContent=`영상 생성 중… ${Math.floor(elapsed)} / ${DURATION}초 · 페이지를 닫지 마세요.`;
+      if(elapsed>=DURATION){
+        drawScene(ctx,scenes,scenes.length-1,1);
+        setTimeout(()=>{if(rec.state!=="inactive")rec.stop();},250);
+      }else{
+        renderTimer=requestAnimationFrame(drawFrame);
+      }
+    };
+    renderTimer=requestAnimationFrame(drawFrame);
+  }catch(err){
+    $("videoStatus").textContent="영상 생성 실패: "+(err && err.message ? err.message : "파일을 확인해 주세요.");
+    $("renderVideo").disabled=false;
+    if(wakeLock){try{await wakeLock.release();}catch(e){} wakeLock=null;}
+  }
 };
 $("downloadVideo").onclick=()=>{if(videoBlob)download("shorts-factory-30s.webm",videoBlob);};
 drawProducts();drawCanvas(buildScenes());
